@@ -10,6 +10,7 @@ import type {
   MarketRates,
   Prices,
 } from '../types/booking';
+import { GEMINI_MODEL_LABEL } from '../lib/gemini';
 import { isRangeAvailable } from '../lib/pricing';
 import { BookingCalendar } from './BookingCalendar';
 import { BookingItem } from './BookingItem';
@@ -285,7 +286,7 @@ export function AdminView({
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
               <h4 className="text-base font-semibold text-slate-800 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-sky-600" aria-hidden="true" />
-                AI Pricing Assistant (Gemini 2.5 Flash)
+                AI Pricing Assistant ({GEMINI_MODEL_LABEL})
               </h4>
               <p className="text-xs text-slate-500">
                 Suggest optimal nightly rates or comparable Tahoe market rates for next month.

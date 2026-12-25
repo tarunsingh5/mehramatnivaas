@@ -5,7 +5,8 @@ import type {
   Prices,
 } from '../types/booking';
 
-const GEMINI_MODEL = 'gemini-2.5-flash';
+export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+export const GEMINI_MODEL_LABEL = 'Gemini 3.5 Flash-Lite';
 
 export async function suggestRatesWithGemini(
   type: 'pricing' | 'comparables',
@@ -67,6 +68,7 @@ Return only a JSON object with keys "weekday", "weekend", and "holiday".`;
       generationConfig: {
         responseMimeType: 'application/json',
         responseSchema,
+        thinkingConfig: { thinkingLevel: 'medium' },
       },
     }),
   });
@@ -76,7 +78,9 @@ Return only a JSON object with keys "weekday", "weekend", and "holiday".`;
   }
 
   const result = await response.json();
-  const text: string | undefined = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+  const parts: Array<{ text?: string; thought?: boolean }> =
+    result?.candidates?.[0]?.content?.parts ?? [];
+  const text = parts.find((part) => !part.thought && typeof part.text === 'string')?.text;
   if (!text) {
     throw new Error('No suggestions returned from Gemini.');
   }

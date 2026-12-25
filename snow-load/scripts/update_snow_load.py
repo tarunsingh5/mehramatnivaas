@@ -817,9 +817,12 @@ def parse_reset_command(reply_text: str, email_dt_pacific: datetime) -> dict[str
     }
 
 
+GEMINI_VISION_MODEL = "gemini-3.5-flash-lite"
+
+
 def analyze_photo_with_gemini(image_bytes: bytes, mime_type: str, api_key: str, photo_dt_pacific: datetime) -> dict[str, Any] | None:
     """Analyze a homeowner roof photo using Gemini Vision REST API (non-sensitive JSON summary only)."""
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_VISION_MODEL}:generateContent"
     prompt = (
         "Analyze this roof snow photo for meteorological snow-load monitoring on a ~4:12–5:12 composition shingle gable roof. "
         "Return ONLY valid JSON with these keys: "
@@ -844,12 +847,21 @@ def analyze_photo_with_gemini(image_bytes: bytes, mime_type: str, api_key: str, 
                 ]
             }
         ],
-        "generationConfig": {"response_mime_type": "application/json", "temperature": 0.2},
+        "generationConfig": {
+            "response_mime_type": "application/json",
+            "thinkingConfig": {"thinkingLevel": "low"},
+        },
     }
-    resp = requests.post(url, json=payload, timeout=30)
+    resp = requests.post(url, headers={"x-goog-api-key": api_key}, json=payload, timeout=30)
     resp.raise_for_status()
     data = resp.json()
-    text = data["candidates"][0]["content"]["parts"][0]["text"]
+    parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    text = next(
+        (p["text"] for p in parts if not p.get("thought") and isinstance(p.get("text"), str)),
+        "",
+    )
+    if not text:
+        raise ValueError("Gemini Vision response did not include JSON text")
     parsed = json.loads(text)
 
     badge = photo_dt_pacific.strftime("%a, %b %-d · %-I:%M %p %Z")

@@ -2,7 +2,7 @@
 
 Unified repository for **Mehramat Nivaas** (`mehramatnivaas.com`) in South Lake Tahoe, combining:
 
-1. **Booking Portal (`/`)**: Modernized Vite + React 18 + TypeScript + Tailwind CSS app backed by Firebase (`mk-nivaas`), live NWS Tahoe weather, Zelle + SMS booking requests, Stripe Checkout, and an Admin Panel with Gemini 2.5 Flash pricing suggestions.
+1. **Booking Portal (`/`)**: Modernized Vite + React 18 + TypeScript + Tailwind CSS app backed by Firebase (`mk-nivaas`), live NWS Tahoe weather, Zelle + SMS booking requests, Stripe Checkout, and an Admin Panel with Gemini 3.5 Flash-Lite pricing suggestions.
 2. **Tahoe Roof Snow Load Monitor (`/snow-load/`)**: Self-contained static dashboard displaying live NOHRSC SWE observations, NWS alerts, and 10-day snow-load projections refreshed hourly by GitHub Actions. Linked discreetly from the main booking footer and the Admin Panel header.
 
 ## Repository Layout

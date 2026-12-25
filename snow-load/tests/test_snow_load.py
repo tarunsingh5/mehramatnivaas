@@ -531,5 +531,54 @@ class TestForecastHistory(unittest.TestCase):
             self.assertEqual(hist["entries"][-1]["ts"], "2026-12-24T13:00:00-08:00")
 
 
+class TestGeminiVision(unittest.TestCase):
+    def test_analyze_photo_with_gemini_uses_3_5_flash_lite_without_temperature(self) -> None:
+        from unittest.mock import MagicMock, patch
+
+        fake_resp = MagicMock()
+        fake_resp.raise_for_status.return_value = None
+        fake_resp.json.return_value = {
+            "candidates": [
+                {
+                    "content": {
+                        "parts": [
+                            {"thought": True, "text": "Analyzing snow depth and eaves..."},
+                            {
+                                "text": json.dumps(
+                                    {
+                                        "estimated_depth_range": "8–12 inches",
+                                        "coverage_and_drift": "Even coverage across both slopes.",
+                                        "sliding_behavior": "No sliding observed.",
+                                        "icicle_badge": "Clear Eaves",
+                                        "icicle_summary": "Eaves appear clear with minimal ice-dam risk.",
+                                    }
+                                )
+                            },
+                        ]
+                    }
+                }
+            ]
+        }
+
+        photo_dt = datetime(2026, 12, 25, 10, 30, tzinfo=PACIFIC_TZ)
+        with patch.object(usl.requests, "post", return_value=fake_resp) as mock_post:
+            result = usl.analyze_photo_with_gemini(b"fake-image-bytes", "image/jpeg", "test-key", photo_dt)
+
+        self.assertIsNotNone(result)
+        assert result is not None
+        self.assertEqual(result["ice_badge"], "Clear Eaves")
+        self.assertEqual(result["bullets"][0]["text"], "8–12 inches")
+
+        mock_post.assert_called_once()
+        called_url = mock_post.call_args.args[0]
+        called_kwargs = mock_post.call_args.kwargs
+        self.assertIn("models/gemini-3.5-flash-lite:generateContent", called_url)
+        self.assertNotIn("?key=", called_url)
+        self.assertEqual(called_kwargs["headers"], {"x-goog-api-key": "test-key"})
+        gen_cfg = called_kwargs["json"]["generationConfig"]
+        self.assertNotIn("temperature", gen_cfg)
+        self.assertEqual(gen_cfg["thinkingConfig"], {"thinkingLevel": "low"})
+
+
 if __name__ == "__main__":
     unittest.main()
