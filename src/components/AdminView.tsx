@@ -1,5 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, Download, ExternalLink, LogOut, RefreshCw, Save, Snowflake, Sparkles, Trash2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  LogOut,
+  Mail,
+  RefreshCw,
+  Save,
+  Snowflake,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react';
 import type {
   AiPriceSuggestions,
   Booking,
@@ -10,6 +24,12 @@ import type {
   MarketRates,
   Prices,
 } from '../types/booking';
+import {
+  buildConfirmationEmailDraft,
+  buildGmailComposeUrl,
+  buildMailtoUrl,
+  type ConfirmationEmailDraft,
+} from '../lib/email';
 import { GEMINI_MODEL_LABEL } from '../lib/gemini';
 import { isRangeAvailable } from '../lib/pricing';
 import { BookingCalendar } from './BookingCalendar';
@@ -40,7 +60,7 @@ interface AdminViewProps {
   setBookingSearchTerm: (v: string) => void;
   bookingDateFilter: { start: string; end: string };
   setBookingDateFilter: (v: { start: string; end: string }) => void;
-  onConfirmBooking: (id: string) => Promise<void>;
+  onConfirmBooking: (id: string) => Promise<boolean>;
   onDeleteBooking: (id: string) => Promise<void>;
   onUpdateBookingPrice: (id: string, price: number) => Promise<void>;
   onAddEntry: (range: DateRange, entry: { type: 'blocked' | 'paid' | 'maintenance'; notes: string; amount: string }) => Promise<void>;
@@ -136,6 +156,8 @@ export function AdminView({
   const [showStripeInput, setShowStripeInput] = useState(!stripeKey);
   const [geminiDraft, setGeminiDraft] = useState(geminiApiKey);
   const [stripeDraft, setStripeDraft] = useState(stripeKey);
+  const [emailDraft, setEmailDraft] = useState<ConfirmationEmailDraft | null>(null);
+  const [copiedField, setCopiedField] = useState<'email' | 'body' | null>(null);
 
   useEffect(() => {
     setGeminiDraft(geminiApiKey);
@@ -146,6 +168,30 @@ export function AdminView({
     setStripeDraft(stripeKey);
     if (stripeKey) setShowStripeInput(false);
   }, [stripeKey]);
+
+  const handleConfirmAndOpenEmail = async (booking: Booking) => {
+    const ok = await onConfirmBooking(booking.id);
+    if (!ok) return;
+    setCopiedField(null);
+    setEmailDraft(buildConfirmationEmailDraft(booking, contactInfo, true));
+  };
+
+  const handleOpenEmailDraft = (booking: Booking) => {
+    setCopiedField(null);
+    setEmailDraft(buildConfirmationEmailDraft(booking, contactInfo, false));
+  };
+
+  const handleCopyEmailText = async () => {
+    if (!emailDraft) return;
+    const text = `Subject: ${emailDraft.subject}\n\n${emailDraft.body}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField('body');
+      window.setTimeout(() => setCopiedField((curr) => (curr === 'body' ? null : curr)), 2000);
+    } catch {
+      // Clipboard API may be unavailable in restricted contexts
+    }
+  };
 
   const handleLoginSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -526,11 +572,11 @@ export function AdminView({
                     <BookingItem
                       key={booking.id}
                       booking={booking}
-                      contactInfo={contactInfo}
                       prices={prices}
                       holidays={holidays}
                       discountRules={discountRules}
-                      onConfirm={onConfirmBooking}
+                      onConfirmAndEmail={handleConfirmAndOpenEmail}
+                      onEmailGuest={handleOpenEmailDraft}
                       onDelete={onDeleteBooking}
                       onUpdatePrice={onUpdateBookingPrice}
                     />
@@ -667,6 +713,147 @@ export function AdminView({
               {submittingLogin ? 'Signing in…' : 'Sign In'}
             </button>
           </form>
+        </div>
+      )}
+
+      {emailDraft && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="email-modal-title"
+        >
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 id="email-modal-title" className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <Mail className="w-5 h-5 text-emerald-600" aria-hidden="true" />
+                  Send Confirmation Email
+                </h3>
+                <p className="text-xs text-slate-500 mt-1">
+                  {emailDraft.justConfirmed
+                    ? 'Booking confirmed! Choose how to send the confirmation message below.'
+                    : 'Review or edit the confirmation email below.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEmailDraft(null)}
+                aria-label="Close confirmation email modal"
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {!emailDraft.to.trim() && (
+              <p role="alert" className="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                No guest email on file — enter an email address or copy the message.
+              </p>
+            )}
+
+            <div className="space-y-3">
+              <div>
+                <label htmlFor="confirm-email-to" className="block text-xs font-semibold text-slate-700 mb-1">
+                  To
+                </label>
+                <input
+                  id="confirm-email-to"
+                  type="email"
+                  value={emailDraft.to}
+                  onChange={(e) => setEmailDraft({ ...emailDraft, to: e.target.value })}
+                  placeholder="guest@example.com"
+                  className="w-full p-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="confirm-email-subject" className="block text-xs font-semibold text-slate-700 mb-1">
+                  Subject
+                </label>
+                <input
+                  id="confirm-email-subject"
+                  type="text"
+                  value={emailDraft.subject}
+                  onChange={(e) => setEmailDraft({ ...emailDraft, subject: e.target.value })}
+                  className="w-full p-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="confirm-email-body" className="block text-xs font-semibold text-slate-700 mb-1">
+                  Message
+                </label>
+                <textarea
+                  id="confirm-email-body"
+                  rows={8}
+                  value={emailDraft.body}
+                  onChange={(e) => setEmailDraft({ ...emailDraft, body: e.target.value })}
+                  className="w-full p-2.5 border border-slate-300 rounded-lg text-sm font-normal focus:outline-none focus:ring-2 focus:ring-sky-500"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              {emailDraft.to.trim() ? (
+                <>
+                  <a
+                    href={buildGmailComposeUrl(emailDraft)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 bg-emerald-600 text-white text-sm font-semibold px-3.5 py-2 rounded-lg hover:bg-emerald-700 transition"
+                  >
+                    <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    Open in Gmail
+                  </a>
+                  <a
+                    href={buildMailtoUrl(emailDraft)}
+                    className="inline-flex items-center gap-1.5 bg-sky-600 text-white text-sm font-semibold px-3.5 py-2 rounded-lg hover:bg-sky-700 transition"
+                  >
+                    <Mail className="w-4 h-4" aria-hidden="true" />
+                    Open in Mail App
+                  </a>
+                </>
+              ) : (
+                <>
+                  <span className="inline-flex items-center gap-1.5 bg-slate-200 text-slate-400 text-sm font-semibold px-3.5 py-2 rounded-lg cursor-not-allowed">
+                    <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    Open in Gmail
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 bg-slate-200 text-slate-400 text-sm font-semibold px-3.5 py-2 rounded-lg cursor-not-allowed">
+                    <Mail className="w-4 h-4" aria-hidden="true" />
+                    Open in Mail App
+                  </span>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={handleCopyEmailText}
+                className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-3.5 py-2 rounded-lg hover:bg-slate-200 transition"
+              >
+                {copiedField === 'body' ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                    Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" aria-hidden="true" />
+                    Copy Email Text
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setEmailDraft(null)}
+                className="ml-auto text-sm font-semibold text-slate-600 px-3 py-2 rounded-lg hover:bg-slate-100 transition"
+              >
+                Done
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -1,32 +1,33 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { calculateStayTotal } from '../lib/pricing';
-import type { Booking, ContactInfo, DiscountTier, Holiday, Prices } from '../types/booking';
+import type { Booking, DiscountTier, Holiday, Prices } from '../types/booking';
 
 interface BookingItemProps {
   booking: Booking;
-  contactInfo: ContactInfo;
   prices: Prices;
   holidays: Holiday[];
   discountRules: DiscountTier[];
-  onConfirm: (id: string) => Promise<void>;
+  onConfirmAndEmail: (booking: Booking) => Promise<void>;
+  onEmailGuest: (booking: Booking) => void;
   onDelete: (id: string) => Promise<void>;
   onUpdatePrice: (id: string, price: number) => Promise<void>;
 }
 
 export function BookingItem({
   booking,
-  contactInfo,
   prices,
   holidays,
   discountRules,
-  onConfirm,
+  onConfirmAndEmail,
+  onEmailGuest,
   onDelete,
   onUpdatePrice,
 }: BookingItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [newPrice, setNewPrice] = useState(booking.totalPrice || 0);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
 
   const expectedTotal = useMemo(() => {
     if (booking.type !== 'pending') return null;
@@ -40,23 +41,12 @@ export function BookingItem({
     setIsEditing(false);
   };
 
-  const handleConfirmAndEmail = async () => {
-    await onConfirm(booking.id);
-    const rulesLine = contactInfo.houseRulesLink
-      ? `\nHere is a link to the house rules for your reference:\n${contactInfo.houseRulesLink}\n`
-      : '';
-    const subject = 'Your booking at Mehramat Nivaas is confirmed!';
-    const body = `Hi ${booking.guestName || 'Guest'},
-
-We are so excited to host you at Mehramat Nivaas from ${booking.startDate.toLocaleDateString()} to ${booking.endDate.toLocaleDateString()}!
-${rulesLine}
-We can't wait to welcome you!
-
-Warmly,
-The Mehramat Nivaas Team`;
-
-    if (booking.guestEmail && booking.guestEmail !== '-') {
-      window.location.href = `mailto:${booking.guestEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const handleConfirmClick = async () => {
+    setIsConfirming(true);
+    try {
+      await onConfirmAndEmail(booking);
+    } finally {
+      setIsConfirming(false);
     }
   };
 
@@ -144,12 +134,24 @@ The Mehramat Nivaas Team`;
         {booking.type === 'pending' && (
           <button
             type="button"
-            onClick={handleConfirmAndEmail}
-            className="text-xs font-semibold bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg hover:bg-emerald-700 transition"
+            onClick={handleConfirmClick}
+            disabled={isConfirming}
+            className="text-xs font-semibold bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg hover:bg-emerald-700 transition disabled:bg-emerald-400"
           >
-            Confirm &amp; Email
+            {isConfirming ? 'Confirming…' : 'Confirm & Email'}
           </button>
         )}
+        {(booking.type === 'confirmed' || booking.type === 'paid') &&
+          booking.guestEmail &&
+          booking.guestEmail !== '-' && (
+            <button
+              type="button"
+              onClick={() => onEmailGuest(booking)}
+              className="text-xs font-semibold bg-sky-600 text-white px-2.5 py-1.5 rounded-lg hover:bg-sky-700 transition"
+            >
+              Email Guest
+            </button>
+          )}
         {confirmDelete ? (
           <div className="inline-flex items-center gap-1.5">
             <button

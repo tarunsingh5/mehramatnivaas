@@ -21,7 +21,6 @@ import {
   signInWithGoogle,
   signOut,
   Timestamp,
-  updateDoc,
   verifyAdminAccess,
   writeBatch,
 } from './lib/firebase';
@@ -42,6 +41,7 @@ import type {
   AiPricingSuggestion,
   AvailabilityEntry,
   Booking,
+  BookingType,
   ContactInfo,
   DateRange,
   DiscountTier,
@@ -1015,76 +1015,140 @@ export default function App() {
     showStatus('Calendar entry added.');
   };
 
-  const handleConfirmBooking = async (id: string) => {
-    const { db } = getFirebaseServices();
-    let target = allBookings.find((b) => b.id === id);
-    if (!target) {
-      const snap = await getDoc(doc(db, 'bookings', id));
-      if (!snap.exists()) return;
-      const d = snap.data();
-      target = {
-        id: snap.id,
-        startDate: d.startDate.toDate(),
-        endDate: d.endDate.toDate(),
-        guestName: String(d.guestName ?? ''),
-        guestPhone: String(d.guestPhone ?? ''),
-        guestEmail: String(d.guestEmail ?? ''),
-        totalPrice: Number(d.totalPrice ?? 0),
-        type: d.type ?? 'pending',
-        createdByUid: typeof d.createdByUid === 'string' ? d.createdByUid : undefined,
-        paymentNote: typeof d.paymentNote === 'string' ? d.paymentNote : undefined,
-      };
+  const buildNormalizedBookingDoc = (
+    target: Booking,
+    overrides: Partial<{ type: BookingType; totalPrice: number }> = {}
+  ) => {
+    const startDay = startOfLocalDay(target.startDate);
+    let endDay = startOfLocalDay(target.endDate);
+    if (endDay.getTime() <= startDay.getTime()) {
+      endDay = new Date(startDay);
+      endDay.setDate(endDay.getDate() + 1);
     }
-
-    const sDate = Timestamp.fromDate(startOfLocalDay(target.startDate));
-    const eDate = Timestamp.fromDate(startOfLocalDay(target.endDate));
-    const batch = writeBatch(db);
-
-    if (target.createdByUid && id === target.createdByUid) {
-      const newBookingRef = doc(collection(db, 'bookings'));
-      const newAvailRef = doc(db, 'availability', newBookingRef.id);
-      batch.set(newBookingRef, {
-        startDate: sDate,
-        endDate: eDate,
-        guestName: target.guestName,
-        guestPhone: target.guestPhone,
-        guestEmail: target.guestEmail,
-        totalPrice: target.totalPrice,
-        type: 'confirmed',
-        createdByUid: target.createdByUid,
-      });
-      batch.set(newAvailRef, {
-        startDate: sDate,
-        endDate: eDate,
-        type: 'confirmed',
-      });
-      batch.delete(doc(db, 'bookings', id));
-    } else {
-      batch.update(doc(db, 'bookings', id), { type: 'confirmed' });
-      batch.set(doc(db, 'availability', id), {
-        startDate: sDate,
-        endDate: eDate,
-        type: 'confirmed',
-      });
+    const payload: Record<string, unknown> = {
+      startDate: Timestamp.fromDate(startDay),
+      endDate: Timestamp.fromDate(endDay),
+      guestName: (target.guestName.trim() || 'Guest').slice(0, 120),
+      guestPhone: (target.guestPhone.trim() || '-').slice(0, 40),
+      guestEmail: (target.guestEmail.trim() || '-').slice(0, 200),
+      totalPrice: Math.max(0, Math.min(100000, Number(overrides.totalPrice ?? target.totalPrice) || 0)),
+      type: overrides.type ?? target.type,
+    };
+    if (target.createdByUid) {
+      payload.createdByUid = target.createdByUid;
     }
+    if (typeof target.paymentNote === 'string') {
+      payload.paymentNote = target.paymentNote.slice(0, 300);
+    }
+    return {
+      payload,
+      sDate: payload.startDate as Timestamp,
+      eDate: payload.endDate as Timestamp,
+    };
+  };
 
-    await batch.commit();
-    showStatus('Booking confirmed and added to public calendar.');
+  const handleConfirmBooking = async (id: string): Promise<boolean> => {
+    try {
+      const { db } = getFirebaseServices();
+      let target = allBookings.find((b) => b.id === id);
+      if (!target) {
+        const snap = await getDoc(doc(db, 'bookings', id));
+        if (!snap.exists()) {
+          showStatus('Booking entry not found.');
+          return false;
+        }
+        const d = snap.data();
+        target = {
+          id: snap.id,
+          startDate: d.startDate.toDate(),
+          endDate: d.endDate.toDate(),
+          guestName: String(d.guestName ?? ''),
+          guestPhone: String(d.guestPhone ?? ''),
+          guestEmail: String(d.guestEmail ?? ''),
+          totalPrice: Number(d.totalPrice ?? 0),
+          type: d.type ?? 'pending',
+          createdByUid: typeof d.createdByUid === 'string' ? d.createdByUid : undefined,
+          paymentNote: typeof d.paymentNote === 'string' ? d.paymentNote : undefined,
+        };
+      }
+
+      const { payload, sDate, eDate } = buildNormalizedBookingDoc(target, { type: 'confirmed' });
+      const batch = writeBatch(db);
+
+      if (target.createdByUid && id === target.createdByUid) {
+        const newBookingRef = doc(collection(db, 'bookings'));
+        const newAvailRef = doc(db, 'availability', newBookingRef.id);
+        batch.set(newBookingRef, payload);
+        batch.set(newAvailRef, {
+          startDate: sDate,
+          endDate: eDate,
+          type: 'confirmed',
+        });
+        batch.delete(doc(db, 'bookings', id));
+      } else {
+        batch.set(doc(db, 'bookings', id), payload);
+        batch.set(doc(db, 'availability', id), {
+          startDate: sDate,
+          endDate: eDate,
+          type: 'confirmed',
+        });
+      }
+
+      await batch.commit();
+      showStatus('Booking confirmed and added to public calendar.');
+      return true;
+    } catch (err) {
+      console.error('Confirm booking failed:', err);
+      showStatus('Could not confirm booking. Please check your permissions and try again.');
+      return false;
+    }
   };
 
   const handleDeleteBooking = async (id: string) => {
-    const { db } = getFirebaseServices();
-    const batch = writeBatch(db);
-    batch.delete(doc(db, 'bookings', id));
-    batch.delete(doc(db, 'availability', id));
-    await batch.commit();
-    showStatus('Entry deleted.');
+    try {
+      const { db } = getFirebaseServices();
+      const batch = writeBatch(db);
+      batch.delete(doc(db, 'bookings', id));
+      batch.delete(doc(db, 'availability', id));
+      await batch.commit();
+      showStatus('Entry deleted.');
+    } catch (err) {
+      console.error('Delete booking failed:', err);
+      showStatus('Could not delete entry. Please try again.');
+    }
   };
 
   const handleUpdateBookingPrice = async (id: string, price: number) => {
-    const { db } = getFirebaseServices();
-    await updateDoc(doc(db, 'bookings', id), { totalPrice: price });
-    showStatus('Booking price updated.');
+    try {
+      const { db } = getFirebaseServices();
+      let target = allBookings.find((b) => b.id === id);
+      if (!target) {
+        const snap = await getDoc(doc(db, 'bookings', id));
+        if (!snap.exists()) {
+          showStatus('Booking entry not found.');
+          return;
+        }
+        const d = snap.data();
+        target = {
+          id: snap.id,
+          startDate: d.startDate.toDate(),
+          endDate: d.endDate.toDate(),
+          guestName: String(d.guestName ?? ''),
+          guestPhone: String(d.guestPhone ?? ''),
+          guestEmail: String(d.guestEmail ?? ''),
+          totalPrice: Number(d.totalPrice ?? 0),
+          type: d.type ?? 'pending',
+          createdByUid: typeof d.createdByUid === 'string' ? d.createdByUid : undefined,
+          paymentNote: typeof d.paymentNote === 'string' ? d.paymentNote : undefined,
+        };
+      }
+      const { payload } = buildNormalizedBookingDoc(target, { totalPrice: price });
+      await setDoc(doc(db, 'bookings', id), payload);
+      showStatus('Booking price updated.');
+    } catch (err) {
+      console.error('Update booking price failed:', err);
+      showStatus('Could not update booking price. Please try again.');
+    }
   };
 
   const handleSavePrices = async (next: Prices) => {
