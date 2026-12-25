@@ -9,6 +9,15 @@ export interface Booking {
   guestEmail: string;
   totalPrice: number;
   type: BookingType;
+  createdByUid?: string;
+  paymentNote?: string;
+}
+
+export interface AvailabilityEntry {
+  id: string;
+  startDate: Date;
+  endDate: Date;
+  type: BookingType;
 }
 
 export interface Prices {
@@ -32,7 +41,6 @@ export interface ContactInfo {
   contactName: string;
   zelleNumber: string;
   houseRulesLink: string;
-  propertyAddress?: string;
 }
 
 export interface Holiday {

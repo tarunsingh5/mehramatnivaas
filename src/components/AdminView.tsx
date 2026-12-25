@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, Download, ExternalLink, LogOut, Save, Snowflake, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowLeft, Download, ExternalLink, LogOut, RefreshCw, Save, Snowflake, Sparkles, Trash2 } from 'lucide-react';
 import type {
   AiPriceSuggestions,
   Booking,
@@ -26,8 +26,11 @@ import {
 interface AdminViewProps {
   isAdminLoggedIn: boolean;
   onAdminLogin: (email: string, password: string) => Promise<void>;
+  onGoogleAdminLogin: () => Promise<void>;
   onAdminLogout: () => Promise<void>;
+  onSyncAvailability: () => Promise<void>;
   loginError: string;
+  showOpenInBrowserLink: boolean;
   onBackToMain: () => void;
   allBookings: Booking[];
   filteredBookings: Booking[];
@@ -71,8 +74,11 @@ interface AdminViewProps {
 export function AdminView({
   isAdminLoggedIn,
   onAdminLogin,
+  onGoogleAdminLogin,
   onAdminLogout,
+  onSyncAvailability,
   loginError,
+  showOpenInBrowserLink,
   onBackToMain,
   filteredBookings,
   bookedDates,
@@ -114,6 +120,8 @@ export function AdminView({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submittingLogin, setSubmittingLogin] = useState(false);
+  const [submittingGoogle, setSubmittingGoogle] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   const [adminDateRange, setAdminDateRange] = useState<DateRange>([null, null]);
   const [adminEntry, setAdminEntry] = useState<{ type: 'blocked' | 'paid' | 'maintenance'; notes: string; amount: string }>({
@@ -150,6 +158,24 @@ export function AdminView({
     }
   };
 
+  const handleGoogleClick = async () => {
+    setSubmittingGoogle(true);
+    try {
+      await onGoogleAdminLogin();
+    } finally {
+      setSubmittingGoogle(false);
+    }
+  };
+
+  const handleSyncClick = async () => {
+    setSyncing(true);
+    try {
+      await onSyncAvailability();
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const handleAddEntryClick = async () => {
     const [s, e] = adminDateRange;
     if (!s || !e) return;
@@ -163,6 +189,8 @@ export function AdminView({
     setAdminEntry({ type: 'blocked', notes: '', amount: '' });
   };
 
+  const standaloneUrl = typeof window !== 'undefined' ? window.location.href : '';
+
   return (
     <div className="w-full max-w-7xl mx-auto bg-white rounded-2xl shadow-xl p-6 sm:p-10 border border-slate-200">
       <header className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-6 border-b border-slate-200">
@@ -171,6 +199,17 @@ export function AdminView({
           <p className="text-xs text-slate-500 mt-0.5">Mehramat Nivaas · Property &amp; Booking Management</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {isAdminLoggedIn && (
+            <button
+              type="button"
+              onClick={handleSyncClick}
+              disabled={syncing}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-2 rounded-lg transition disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <span>{syncing ? 'Syncing…' : 'Sync Public Calendar'}</span>
+            </button>
+          )}
           <a
             href="./snow-load/"
             className="inline-flex items-center gap-1.5 text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-3 py-2 rounded-lg transition"
@@ -307,7 +346,7 @@ export function AdminView({
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <h4 className="text-sm font-semibold text-slate-800">Gemini API Key (Admin-only recommended)</h4>
+                  <h4 className="text-sm font-semibold text-slate-800">Gemini API Key (Admin-only)</h4>
                   <button
                     type="button"
                     onClick={() => setShowGeminiInput((v) => !v)}
@@ -396,6 +435,7 @@ export function AdminView({
                 </select>
                 <input
                   type="text"
+                  maxLength={120}
                   value={adminEntry.notes}
                   onChange={(e) => setAdminEntry({ ...adminEntry, notes: e.target.value })}
                   className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm"
@@ -404,6 +444,8 @@ export function AdminView({
                 {adminEntry.type === 'paid' && (
                   <input
                     type="number"
+                    min={0}
+                    max={100000}
                     value={adminEntry.amount}
                     onChange={(e) => setAdminEntry({ ...adminEntry, amount: e.target.value })}
                     className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm"
@@ -484,6 +526,9 @@ export function AdminView({
                       key={booking.id}
                       booking={booking}
                       contactInfo={contactInfo}
+                      prices={prices}
+                      holidays={holidays}
+                      discountRules={discountRules}
                       onConfirm={onConfirmBooking}
                       onDelete={onDeleteBooking}
                       onUpdatePrice={onUpdateBookingPrice}
@@ -523,48 +568,105 @@ export function AdminView({
           </div>
         </div>
       ) : (
-        <form onSubmit={handleLoginSubmit} className="max-w-sm mx-auto py-6 space-y-4">
-          <h2 className="text-xl font-semibold text-center text-slate-800">Admin Sign In</h2>
-          <div>
-            <label htmlFor="admin-email" className="block text-sm font-medium text-slate-700">
-              Email
-            </label>
-            <input
-              id="admin-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-2.5 border border-slate-300 rounded-lg mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
-              placeholder="admin@example.com"
-            />
+        <div className="max-w-sm mx-auto py-6 space-y-5">
+          <div className="text-center">
+            <h2 className="text-xl font-semibold text-slate-900">Admin Sign In</h2>
+            <p className="text-xs text-slate-500 mt-1">Sign in with your authorized owner account.</p>
           </div>
-          <div>
-            <label htmlFor="admin-password" className="block text-sm font-medium text-slate-700">
-              Password
-            </label>
-            <input
-              id="admin-password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full p-2.5 border border-slate-300 rounded-lg mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
-            />
-          </div>
+
+          <button
+            type="button"
+            onClick={handleGoogleClick}
+            disabled={submittingGoogle}
+            className="w-full inline-flex items-center justify-center gap-2.5 bg-white hover:bg-slate-50 text-slate-800 font-semibold py-2.5 px-4 rounded-xl border border-slate-300 shadow-sm transition disabled:opacity-60"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+              />
+            </svg>
+            <span>{submittingGoogle ? 'Opening Google…' : 'Sign in with Google'}</span>
+          </button>
+
+          {showOpenInBrowserLink && standaloneUrl && (
+            <div className="text-center">
+              <a
+                href={standaloneUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 hover:underline"
+              >
+                <span>Open in Browser to Sign In</span>
+                <ExternalLink className="w-3 h-3" aria-hidden="true" />
+              </a>
+            </div>
+          )}
+
           {loginError && (
-            <p role="alert" className="text-rose-600 text-sm text-center">
+            <p role="alert" className="text-rose-600 text-sm text-center bg-rose-50 border border-rose-200 rounded-lg p-2.5">
               {loginError}
             </p>
           )}
-          <button
-            type="submit"
-            disabled={submittingLogin}
-            className="w-full bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl hover:bg-slate-900 transition btn-shadow disabled:bg-slate-400"
-          >
-            {submittingLogin ? 'Signing in…' : 'Sign In'}
-          </button>
-        </form>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-slate-200" />
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-white px-2 text-slate-400">or sign in with email &amp; password</span>
+            </div>
+          </div>
+
+          <form onSubmit={handleLoginSubmit} className="space-y-4">
+            <div>
+              <label htmlFor="admin-email" className="block text-sm font-medium text-slate-700">
+                Email
+              </label>
+              <input
+                id="admin-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full p-2.5 border border-slate-300 rounded-lg mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                placeholder="admin@example.com"
+              />
+            </div>
+            <div>
+              <label htmlFor="admin-password" className="block text-sm font-medium text-slate-700">
+                Password
+              </label>
+              <input
+                id="admin-password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full p-2.5 border border-slate-300 rounded-lg mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={submittingLogin}
+              className="w-full bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl hover:bg-slate-900 transition btn-shadow disabled:bg-slate-400"
+            >
+              {submittingLogin ? 'Signing in…' : 'Sign In'}
+            </button>
+          </form>
+        </div>
       )}
     </div>
   );

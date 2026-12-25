@@ -1,21 +1,42 @@
-import { useState } from 'react';
-import type { Booking, ContactInfo } from '../types/booking';
+import { useMemo, useState } from 'react';
+import { AlertTriangle } from 'lucide-react';
+import { calculateStayTotal } from '../lib/pricing';
+import type { Booking, ContactInfo, DiscountTier, Holiday, Prices } from '../types/booking';
 
 interface BookingItemProps {
   booking: Booking;
   contactInfo: ContactInfo;
+  prices: Prices;
+  holidays: Holiday[];
+  discountRules: DiscountTier[];
   onConfirm: (id: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   onUpdatePrice: (id: string, price: number) => Promise<void>;
 }
 
-export function BookingItem({ booking, contactInfo, onConfirm, onDelete, onUpdatePrice }: BookingItemProps) {
+export function BookingItem({
+  booking,
+  contactInfo,
+  prices,
+  holidays,
+  discountRules,
+  onConfirm,
+  onDelete,
+  onUpdatePrice,
+}: BookingItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [newPrice, setNewPrice] = useState(booking.totalPrice || 0);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  const expectedTotal = useMemo(() => {
+    if (booking.type !== 'pending') return null;
+    return calculateStayTotal(booking.startDate, booking.endDate, prices, holidays, discountRules);
+  }, [booking.type, booking.startDate, booking.endDate, prices, holidays, discountRules]);
+
+  const priceMismatch = expectedTotal !== null && Math.round(booking.totalPrice || 0) !== expectedTotal;
+
   const handleSave = async () => {
-    await onUpdatePrice(booking.id, Number(newPrice) || 0);
+    await onUpdatePrice(booking.id, Math.max(0, Math.min(100000, Number(newPrice) || 0)));
     setIsEditing(false);
   };
 
@@ -73,38 +94,48 @@ The Mehramat Nivaas Team`;
       </div>
 
       {!isBlocked && !isMaintenance && (
-        <div className="flex items-center gap-2 mt-2.5">
-          {isEditing ? (
-            <>
-              <input
-                type="number"
-                value={newPrice}
-                onChange={(e) => setNewPrice(Number(e.target.value))}
-                className="w-24 p-1 border border-slate-300 rounded text-sm tabular-nums"
-              />
-              <button type="button" onClick={handleSave} className="text-xs font-semibold text-sky-600 hover:underline">
-                Save
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewPrice(booking.totalPrice || 0);
-                  setIsEditing(false);
-                }}
-                className="text-xs text-slate-400 hover:underline"
-              >
-                Cancel
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="font-semibold text-emerald-700 text-sm tabular-nums">
-                ${(booking.totalPrice || 0).toLocaleString()}
-              </p>
-              <button type="button" onClick={() => setIsEditing(true)} className="text-xs text-slate-400 hover:text-slate-600 hover:underline">
-                Edit
-              </button>
-            </>
+        <div className="space-y-1.5 mt-2.5">
+          <div className="flex items-center gap-2">
+            {isEditing ? (
+              <>
+                <input
+                  type="number"
+                  min={0}
+                  max={100000}
+                  value={newPrice}
+                  onChange={(e) => setNewPrice(Number(e.target.value))}
+                  className="w-24 p-1 border border-slate-300 rounded text-sm tabular-nums"
+                />
+                <button type="button" onClick={handleSave} className="text-xs font-semibold text-sky-600 hover:underline">
+                  Save
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewPrice(booking.totalPrice || 0);
+                    setIsEditing(false);
+                  }}
+                  className="text-xs text-slate-400 hover:underline"
+                >
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="font-semibold text-emerald-700 text-sm tabular-nums">
+                  ${(booking.totalPrice || 0).toLocaleString()}
+                </p>
+                <button type="button" onClick={() => setIsEditing(true)} className="text-xs text-slate-400 hover:text-slate-600 hover:underline">
+                  Edit
+                </button>
+              </>
+            )}
+          </div>
+          {priceMismatch && expectedTotal !== null && (
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200 px-2 py-1 rounded-lg">
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />
+              <span>Expected ${expectedTotal.toLocaleString()} based on current rates — verify before confirming.</span>
+            </div>
           )}
         </div>
       )}

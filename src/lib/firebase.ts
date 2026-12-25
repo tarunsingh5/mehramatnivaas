@@ -1,9 +1,11 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
 import {
   getAuth,
+  GoogleAuthProvider,
   onAuthStateChanged,
   signInAnonymously,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   type Auth,
   type User,
@@ -13,12 +15,14 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getFirestore,
   onSnapshot,
   query,
   setDoc,
   Timestamp,
   updateDoc,
+  writeBatch,
   type Firestore,
 } from 'firebase/firestore';
 import { getFunctions, httpsCallable, type Functions } from 'firebase/functions';
@@ -122,11 +126,56 @@ export async function initFirebase(): Promise<FirebaseInitResult> {
   }
 }
 
+/**
+ * Opens Google Sign-In popup for Admin access. Normalizes 127.0.0.1 to localhost
+ * since Firebase Auth authorizes localhost rather than numeric IPv4 addresses.
+ */
+export async function signInWithGoogle(): Promise<User | null> {
+  if (window.location.hostname === '127.0.0.1') {
+    const normalized = new URL(window.location.href);
+    normalized.hostname = 'localhost';
+    window.location.replace(normalized.toString());
+    return null;
+  }
+
+  const { auth } = ensureInstances();
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  const result = await signInWithPopup(auth, provider);
+  return result.user;
+}
+
+export const signInAdminWithGoogle = signInWithGoogle;
+
+/**
+ * Verifies admin privileges server-side against Firestore security rules without
+ * embedding any personal admin email inside the public repository.
+ */
+export async function verifyAdminAccess(): Promise<boolean> {
+  try {
+    const { auth, db } = ensureInstances();
+    const user = auth.currentUser;
+    if (!user || user.isAnonymous) return false;
+    await getDoc(doc(db, 'config', 'adminKeys'));
+    return true;
+  } catch (err: unknown) {
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code?: unknown }).code)
+        : '';
+    if (code === 'permission-denied') return false;
+    console.warn('Admin verification check error:', err);
+    return false;
+  }
+}
+
 export {
   addDoc,
   collection,
   deleteDoc,
   doc,
+  getDoc,
+  GoogleAuthProvider,
   httpsCallable,
   onAuthStateChanged,
   onSnapshot,
@@ -134,7 +183,9 @@ export {
   setDoc,
   signInAnonymously,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   Timestamp,
   updateDoc,
+  writeBatch,
 };

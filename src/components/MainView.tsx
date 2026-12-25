@@ -1,5 +1,5 @@
-import { AlertTriangle, BadgeDollarSign, FileText, Heart, MapPin, Snowflake } from 'lucide-react';
-import type { Booking, ContactInfo, DateRange, DiscountTier, Holiday, MarketRates, Prices, WeatherPeriod } from '../types/booking';
+import { AlertTriangle, BadgeDollarSign, Heart, MapPin, Snowflake } from 'lucide-react';
+import type { Booking, DateRange, DiscountTier, Holiday, MarketRates, Prices, WeatherPeriod } from '../types/booking';
 import { BookingCalendar } from './BookingCalendar';
 import { BookingSummaryForm } from './BookingSummaryForm';
 import { WeatherWidget } from './WeatherWidget';
@@ -18,6 +18,9 @@ interface MainViewProps {
   setGuestPhone: (v: string) => void;
   guestEmail: string;
   setGuestEmail: (v: string) => void;
+  verifiedUserEmail: string | null;
+  onGuestSignOut: () => void;
+  showOpenInBrowserLink: boolean;
   formError: string;
   onOverlapNotice: (msg: string | null) => void;
   overlapNotice: string | null;
@@ -30,7 +33,6 @@ interface MainViewProps {
   onPayWithCard: (cardTotal: number) => void;
   onOpenAdmin: () => void;
   prices: Prices;
-  contactInfo: ContactInfo;
   holidays: Holiday[];
   marketRates: MarketRates;
   weather: WeatherPeriod[] | null;
@@ -51,6 +53,9 @@ export function MainView({
   setGuestPhone,
   guestEmail,
   setGuestEmail,
+  verifiedUserEmail,
+  onGuestSignOut,
+  showOpenInBrowserLink,
   formError,
   onOverlapNotice,
   overlapNotice,
@@ -63,7 +68,6 @@ export function MainView({
   onPayWithCard,
   onOpenAdmin,
   prices,
-  contactInfo,
   holidays,
   weather,
   weatherError,
@@ -82,9 +86,7 @@ export function MainView({
         </div>
         <div className="absolute bottom-0 left-0 p-6 sm:p-8">
           <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">Mehramat Nivaas</h1>
-          <p className="text-sm sm:text-lg text-slate-200 mt-1">
-            {contactInfo.propertyAddress || 'South Lake Tahoe, CA 96150'}
-          </p>
+          <p className="text-sm sm:text-lg text-slate-200 mt-1">South Lake Tahoe, CA 96150</p>
         </div>
       </div>
 
@@ -134,18 +136,6 @@ export function MainView({
               </p>
             </div>
           </div>
-
-          {contactInfo.houseRulesLink && (
-            <a
-              href={contactInfo.houseRulesLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sky-600 hover:text-sky-700 font-medium text-sm transition-colors mt-7"
-            >
-              <FileText className="w-4 h-4" aria-hidden="true" />
-              <span>View House Rules</span>
-            </a>
-          )}
         </section>
 
         <section className="border-t border-slate-200 pt-10 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start fade-in-section">
@@ -178,6 +168,9 @@ export function MainView({
             setGuestPhone={setGuestPhone}
             guestEmail={guestEmail}
             setGuestEmail={setGuestEmail}
+            verifiedUserEmail={verifiedUserEmail}
+            onGuestSignOut={onGuestSignOut}
+            showOpenInBrowserLink={showOpenInBrowserLink}
             formError={formError}
             isSubmittingZelle={isSubmittingZelle}
             isRedirectingStripe={isRedirectingStripe}

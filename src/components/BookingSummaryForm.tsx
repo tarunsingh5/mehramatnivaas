@@ -1,4 +1,4 @@
-import { AlertCircle, CalendarDays, CreditCard, Send } from 'lucide-react';
+import { AlertCircle, CalendarDays, CreditCard, ExternalLink, Send } from 'lucide-react';
 import type { DateRange, DiscountTier } from '../types/booking';
 
 interface BookingSummaryFormProps {
@@ -13,6 +13,9 @@ interface BookingSummaryFormProps {
   setGuestPhone: (v: string) => void;
   guestEmail: string;
   setGuestEmail: (v: string) => void;
+  verifiedUserEmail: string | null;
+  onGuestSignOut: () => void;
+  showOpenInBrowserLink: boolean;
   formError: string;
   isSubmittingZelle: boolean;
   isRedirectingStripe: boolean;
@@ -34,6 +37,9 @@ export function BookingSummaryForm({
   setGuestPhone,
   guestEmail,
   setGuestEmail,
+  verifiedUserEmail,
+  onGuestSignOut,
+  showOpenInBrowserLink,
   formError,
   isSubmittingZelle,
   isRedirectingStripe,
@@ -46,6 +52,7 @@ export function BookingSummaryForm({
   const savings = Math.max(0, marketPrice - totalPrice);
   const cardFee = Math.round(totalPrice * 0.05);
   const cardTotal = totalPrice + cardFee;
+  const standaloneUrl = typeof window !== 'undefined' ? window.location.href : '';
 
   if (!startDate || !endDate) {
     return (
@@ -104,6 +111,17 @@ export function BookingSummaryForm({
         )}
       </div>
 
+      {verifiedUserEmail && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-sky-50 border border-sky-200 text-sky-900 px-3 py-2 rounded-lg">
+          <span>
+            Signed in with Google as <strong className="font-semibold">{verifiedUserEmail}</strong>
+          </span>
+          <button type="button" onClick={onGuestSignOut} className="text-sky-700 font-semibold hover:underline">
+            Switch account
+          </button>
+        </div>
+      )}
+
       <div className="space-y-3">
         <div>
           <label htmlFor="guestName" className="block text-sm font-semibold text-slate-700">
@@ -112,6 +130,7 @@ export function BookingSummaryForm({
           <input
             type="text"
             id="guestName"
+            maxLength={120}
             autoComplete="name"
             value={guestName}
             onChange={(e) => setGuestName(e.target.value)}
@@ -126,6 +145,7 @@ export function BookingSummaryForm({
           <input
             type="tel"
             id="guestPhone"
+            maxLength={40}
             autoComplete="tel"
             value={guestPhone}
             onChange={(e) => setGuestPhone(e.target.value)}
@@ -140,10 +160,14 @@ export function BookingSummaryForm({
           <input
             type="email"
             id="guestEmail"
+            maxLength={200}
             autoComplete="email"
-            value={guestEmail}
+            readOnly={Boolean(verifiedUserEmail)}
+            value={verifiedUserEmail || guestEmail}
             onChange={(e) => setGuestEmail(e.target.value)}
-            className="w-full p-2.5 bg-white border border-slate-300 rounded-lg mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+            className={`w-full p-2.5 border border-slate-300 rounded-lg mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 ${
+              verifiedUserEmail ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'bg-white'
+            }`}
             placeholder="you@example.com"
           />
         </div>
@@ -152,10 +176,23 @@ export function BookingSummaryForm({
       {formError && (
         <div
           role="alert"
-          className="flex items-start gap-2 text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3 text-sm"
+          className="flex flex-col gap-1.5 text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3 text-sm"
         >
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-          <span>{formError}</span>
+          <div className="flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{formError}</span>
+          </div>
+          {showOpenInBrowserLink && standaloneUrl && (
+            <a
+              href={standaloneUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline pl-6"
+            >
+              <span>Open in Browser to Sign In</span>
+              <ExternalLink className="w-3 h-3" aria-hidden="true" />
+            </a>
+          )}
         </div>
       )}
 
@@ -185,6 +222,12 @@ export function BookingSummaryForm({
           <span>{isRedirectingStripe ? 'Redirecting…' : `Pay with Card ($${cardTotal.toLocaleString()})`}</span>
         </button>
       </div>
+
+      {!verifiedUserEmail && (
+        <p className="text-[11px] text-center text-slate-500">
+          You&apos;ll be prompted for a quick 1-click Google Sign-In to submit your request and view Zelle details.
+        </p>
+      )}
     </div>
   );
 }

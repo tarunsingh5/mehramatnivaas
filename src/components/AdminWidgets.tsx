@@ -124,6 +124,8 @@ export function PricingEditorWidget({
           <input
             type="number"
             id="basePrice"
+            min={0}
+            max={100000}
             value={draft.basePrice}
             onChange={(e) => setDraft({ ...draft, basePrice: Number(e.target.value) })}
             className="w-full p-2 bg-white border border-slate-300 rounded-lg mt-1 text-sm tabular-nums"
@@ -136,6 +138,8 @@ export function PricingEditorWidget({
           <input
             type="number"
             id="weekendPrice"
+            min={0}
+            max={100000}
             value={draft.weekendPrice}
             onChange={(e) => setDraft({ ...draft, weekendPrice: Number(e.target.value) })}
             className="w-full p-2 bg-white border border-slate-300 rounded-lg mt-1 text-sm tabular-nums"
@@ -148,6 +152,8 @@ export function PricingEditorWidget({
           <input
             type="number"
             id="holidayPrice"
+            min={0}
+            max={100000}
             value={draft.holidayPrice}
             onChange={(e) => setDraft({ ...draft, holidayPrice: Number(e.target.value) })}
             className="w-full p-2 bg-white border border-slate-300 rounded-lg mt-1 text-sm tabular-nums"
@@ -206,6 +212,8 @@ export function MarketRateWidget({
           <input
             type="number"
             id="marketWeekday"
+            min={0}
+            max={100000}
             value={draft.weekday}
             onChange={(e) => setDraft({ ...draft, weekday: Number(e.target.value) })}
             className="w-full p-2 bg-white border border-slate-300 rounded-lg mt-1 text-sm tabular-nums"
@@ -218,6 +226,8 @@ export function MarketRateWidget({
           <input
             type="number"
             id="marketWeekend"
+            min={0}
+            max={100000}
             value={draft.weekend}
             onChange={(e) => setDraft({ ...draft, weekend: Number(e.target.value) })}
             className="w-full p-2 bg-white border border-slate-300 rounded-lg mt-1 text-sm tabular-nums"
@@ -230,6 +240,8 @@ export function MarketRateWidget({
           <input
             type="number"
             id="marketHoliday"
+            min={0}
+            max={100000}
             value={draft.holiday}
             onChange={(e) => setDraft({ ...draft, holiday: Number(e.target.value) })}
             className="w-full p-2 bg-white border border-slate-300 rounded-lg mt-1 text-sm tabular-nums"
@@ -286,6 +298,7 @@ export function DiscountTiersWidget({
             <input
               type="number"
               min={1}
+              max={365}
               value={tier.nights}
               onChange={(e) => updateTier(index, 'nights', Number(e.target.value))}
               aria-label="Minimum nights"
@@ -316,8 +329,9 @@ export function DiscountTiersWidget({
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={() => setDraft((curr) => [...curr, { nights: 3, percentage: 5 }])}
-          className="inline-flex items-center gap-1 text-xs font-semibold bg-cyan-600 hover:bg-cyan-700 text-white px-3 py-1.5 rounded-lg transition"
+          disabled={draft.length >= 20}
+          onClick={() => setDraft((curr) => (curr.length >= 20 ? curr : [...curr, { nights: 3, percentage: 5 }]))}
+          className="inline-flex items-center gap-1 text-xs font-semibold bg-cyan-600 hover:bg-cyan-700 text-white px-3 py-1.5 rounded-lg transition disabled:opacity-50"
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Add Tier</span>
@@ -370,6 +384,7 @@ export function ContactInfoWidget({
           <input
             type="text"
             id="contactName"
+            maxLength={120}
             value={draft.contactName}
             onChange={(e) => setDraft({ ...draft, contactName: e.target.value })}
             className="w-full p-2 bg-white border border-slate-300 rounded-lg mt-1 text-sm"
@@ -382,6 +397,7 @@ export function ContactInfoWidget({
           <input
             type="text"
             id="zelleNumber"
+            maxLength={60}
             value={draft.zelleNumber}
             onChange={(e) => setDraft({ ...draft, zelleNumber: e.target.value })}
             className="w-full p-2 bg-white border border-slate-300 rounded-lg mt-1 text-sm"
@@ -389,32 +405,17 @@ export function ContactInfoWidget({
         </div>
         <div>
           <label htmlFor="houseRulesLink" className="text-xs font-semibold text-slate-600">
-            House Rules Link (View-only recommended)
+            House Rules Link (HTTPS, view-only recommended)
           </label>
           <input
             type="url"
             id="houseRulesLink"
+            maxLength={2048}
             value={draft.houseRulesLink}
             onChange={(e) => setDraft({ ...draft, houseRulesLink: e.target.value })}
             placeholder="https://docs.google.com/document/d/.../view"
             className="w-full p-2 bg-white border border-slate-300 rounded-lg mt-1 text-sm"
           />
-        </div>
-        <div>
-          <label htmlFor="propertyAddress" className="text-xs font-semibold text-slate-600">
-            Property Address (Optional)
-          </label>
-          <input
-            type="text"
-            id="propertyAddress"
-            value={draft.propertyAddress ?? ''}
-            onChange={(e) => setDraft({ ...draft, propertyAddress: e.target.value })}
-            placeholder="South Lake Tahoe, CA 96150"
-            className="w-full p-2 bg-white border border-slate-300 rounded-lg mt-1 text-sm"
-          />
-          <p className="text-[11px] text-slate-500 mt-1">
-            Stored in Firestore at runtime instead of being committed to the public GitHub repo.
-          </p>
         </div>
       </div>
       <button

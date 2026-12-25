@@ -1,97 +1,276 @@
 rules_version = '2';
 
-// REFERENCE RULES — NOT AUTOMATICALLY DEPLOYED.
-// Review carefully and adjust admin UID / email before publishing to Firebase project `mk-nivaas`.
-//
-// Recommended follow-up architecture improvements:
-// 1. Move guest-sensitive booking fields (name, email, phone, totalPrice) to admin-only reads,
-//    and maintain a public `availability/{id}` projection containing only { startDate, endDate, type }
-//    via a Firestore trigger or Cloud Function.
-// 2. Move the Gemini API key out of `config/keys` into `config/adminKeys` (admin-only read/write)
-//    so anonymous visitors can never read it. Better yet, proxy Gemini calls through a Cloud Function.
-// 3. Keep only the Stripe publishable key (`pk_...`) in `config/publicKeys`.
-// 4. Create `paid` bookings from a verified Stripe webhook Cloud Function (`checkout.session.completed`)
-//    rather than trusting the client `?stripe_payment=success` redirect.
+// SANITIZED REFERENCE COPY — The live rules deployed to Firebase project `mk-nivaas`
+// replace `YOUR_ADMIN_EMAIL@example.com` with your verified owner email address.
+// Keep personal emails out of public git repositories.
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isSignedIn() {
+    function isAuthenticated() {
       return request.auth != null;
     }
 
+    function isVerifiedUser() {
+      return isAuthenticated()
+        && request.auth.token.get('firebase', {}).get('sign_in_provider', '') != 'anonymous'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function isVerifiedGoogleUser() {
+      return isAuthenticated()
+        && request.auth.token.get('firebase', {}).get('sign_in_provider', '') == 'google.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
     function isAdmin() {
-      return request.auth != null
-        && request.auth.token.firebase.sign_in_provider != 'anonymous'
-        && request.auth.token.email_verified == true
-        // Restrict to your explicit admin email(s) before deploying:
-        && request.auth.token.email in ['YOUR_ADMIN_EMAIL@example.com'];
+      return isVerifiedUser()
+        && request.auth.token.get('email', '') == 'YOUR_ADMIN_EMAIL@example.com';
     }
 
-    // Public configuration (read-only for visitors, writable by admin)
-    match /config/prices {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    match /config/discounts {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    match /config/marketRates {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    match /config/contactInfo {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    match /config/publicKeys {
-      allow read: if true;
-      allow write: if isAdmin();
+    function isValidEmail(email) {
+      return email is string
+        && email.size() <= 200
+        && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$");
     }
 
-    // Admin-only secrets (e.g., Gemini key)
-    match /config/adminKeys {
-      allow read, write: if isAdmin();
+    function isValidHttpsUrlOrEmpty(url) {
+      return url is string
+        && url.size() <= 2048
+        && (url.size() == 0 || url.matches("^https://[^\\s/]+.*"));
     }
 
-    // Legacy `config/keys` — lock down after migrating `stripe_publishable` to `config/publicKeys`
-    match /config/keys {
-      allow read, write: if isAdmin();
+    function isValidPriceNumber(val) {
+      return val is number && val >= 0 && val <= 100000;
     }
 
-    // Holiday pricing calendar
-    match /holidays/{holidayId} {
-      allow read: if true;
-      allow write: if isAdmin();
+    function isValidBookingType(val) {
+      return val in ['pending', 'confirmed', 'paid', 'blocked', 'maintenance'];
     }
 
-    // Recommended public read-only availability projection (no guest PII)
-    match /availability/{entryId} {
-      allow read: if true;
-      allow write: if isAdmin();
+    function isValidAvailabilityType(val) {
+      return val in ['confirmed', 'paid', 'blocked', 'maintenance'];
     }
 
-    // Full bookings collection containing guest PII:
-    // - Anyone signed in (incl. anonymous) can submit a NEW `pending` request with basic validation.
-    // - Only admins can read all guest PII, update status/price, or delete bookings.
-    //   NOTE: Before locking `allow read` to `isAdmin()`, update the frontend calendar to read
-    //   from `/availability` instead of `/bookings`.
-    match /bookings/{bookingId} {
-      allow read: if isAdmin();
-      allow create: if isAdmin() || (
-        isSignedIn()
-        && request.resource.data.type == 'pending'
-        && request.resource.data.guestName is string
-        && request.resource.data.guestName.size() > 0
-        && request.resource.data.guestName.size() <= 120
-        && request.resource.data.guestEmail is string
-        && request.resource.data.guestEmail.size() <= 200
-        && request.resource.data.guestPhone is string
-        && request.resource.data.guestPhone.size() <= 40
-        && request.resource.data.totalPrice is number
-        && request.resource.data.totalPrice >= 0
+    function isWithinGuestBookingWindow(startDate, endDate) {
+      return startDate >= request.time - duration.value(2, 'd')
+        && startDate <= request.time + duration.value(540, 'd')
+        && endDate > startDate
+        && endDate <= startDate + duration.value(60, 'd');
+    }
+
+    function isValidPrices(data) {
+      return data.keys().hasAll(['basePrice', 'weekendPrice', 'holidayPrice'])
+        && data.keys().hasOnly(['basePrice', 'weekendPrice', 'holidayPrice'])
+        && isValidPriceNumber(data.basePrice)
+        && isValidPriceNumber(data.weekendPrice)
+        && isValidPriceNumber(data.holidayPrice);
+    }
+
+    function isValidDiscountTierAt(tiers, i) {
+      return i >= tiers.size() || (
+        tiers[i] is map
+        && tiers[i].keys().hasAll(['nights', 'percentage'])
+        && tiers[i].keys().hasOnly(['nights', 'percentage'])
+        && tiers[i].nights is int && tiers[i].nights >= 1 && tiers[i].nights <= 365
+        && tiers[i].percentage is number && tiers[i].percentage >= 0 && tiers[i].percentage <= 100
       );
-      allow update, delete: if isAdmin();
+    }
+
+    function isValidDiscounts(data) {
+      return data.keys().hasAll(['tiers'])
+        && data.keys().hasOnly(['tiers'])
+        && data.tiers is list
+        && data.tiers.size() <= 20
+        && isValidDiscountTierAt(data.tiers, 0)
+        && isValidDiscountTierAt(data.tiers, 1)
+        && isValidDiscountTierAt(data.tiers, 2)
+        && isValidDiscountTierAt(data.tiers, 3)
+        && isValidDiscountTierAt(data.tiers, 4)
+        && isValidDiscountTierAt(data.tiers, 5)
+        && isValidDiscountTierAt(data.tiers, 6)
+        && isValidDiscountTierAt(data.tiers, 7)
+        && isValidDiscountTierAt(data.tiers, 8)
+        && isValidDiscountTierAt(data.tiers, 9)
+        && isValidDiscountTierAt(data.tiers, 10)
+        && isValidDiscountTierAt(data.tiers, 11)
+        && isValidDiscountTierAt(data.tiers, 12)
+        && isValidDiscountTierAt(data.tiers, 13)
+        && isValidDiscountTierAt(data.tiers, 14)
+        && isValidDiscountTierAt(data.tiers, 15)
+        && isValidDiscountTierAt(data.tiers, 16)
+        && isValidDiscountTierAt(data.tiers, 17)
+        && isValidDiscountTierAt(data.tiers, 18)
+        && isValidDiscountTierAt(data.tiers, 19);
+    }
+
+    function isValidMarketRates(data) {
+      return data.keys().hasAll(['weekday', 'weekend', 'holiday'])
+        && data.keys().hasOnly(['weekday', 'weekend', 'holiday'])
+        && isValidPriceNumber(data.weekday)
+        && isValidPriceNumber(data.weekend)
+        && isValidPriceNumber(data.holiday);
+    }
+
+    function isValidContactInfo(data) {
+      return data.keys().hasAll(['contactName', 'zelleNumber'])
+        && data.keys().hasOnly(['contactName', 'zelleNumber'])
+        && data.contactName is string && data.contactName.size() <= 120
+        && data.zelleNumber is string && data.zelleNumber.size() <= 60;
+    }
+
+    function isValidHostPrivate(data) {
+      return data.keys().hasAll(['houseRulesLink'])
+        && data.keys().hasOnly(['houseRulesLink'])
+        && isValidHttpsUrlOrEmpty(data.houseRulesLink);
+    }
+
+    function isValidPublicKeys(data) {
+      return data.keys().hasAll(['stripe_publishable'])
+        && data.keys().hasOnly(['stripe_publishable'])
+        && data.stripe_publishable is string
+        && data.stripe_publishable.size() <= 300
+        && (data.stripe_publishable.size() == 0 || data.stripe_publishable.matches("^pk_.*"));
+    }
+
+    function isValidAdminKeys(data) {
+      return data.keys().hasAll(['gemini'])
+        && data.keys().hasOnly(['gemini'])
+        && data.gemini is string
+        && data.gemini.size() <= 300;
+    }
+
+    function isValidLegacyKeys(data) {
+      return data.keys().hasOnly(['gemini', 'stripe_publishable'])
+        && (!('gemini' in data) || (data.gemini is string && data.gemini.size() <= 300))
+        && (!('stripe_publishable' in data) || (
+          data.stripe_publishable is string
+          && data.stripe_publishable.size() <= 300
+          && (data.stripe_publishable.size() == 0 || data.stripe_publishable.matches("^pk_.*"))
+        ));
+    }
+
+    function isValidHoliday(data) {
+      return data.keys().hasAll(['name', 'date'])
+        && data.keys().hasOnly(['name', 'date'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.date is timestamp;
+    }
+
+    function isValidAvailability(data) {
+      return data.keys().hasAll(['startDate', 'endDate', 'type'])
+        && data.keys().hasOnly(['startDate', 'endDate', 'type'])
+        && data.startDate is timestamp
+        && data.endDate is timestamp
+        && data.endDate > data.startDate
+        && isValidAvailabilityType(data.type);
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll(['startDate', 'endDate', 'guestName', 'guestPhone', 'guestEmail', 'totalPrice', 'type'])
+        && data.keys().hasOnly(['startDate', 'endDate', 'guestName', 'guestPhone', 'guestEmail', 'totalPrice', 'type', 'createdByUid', 'paymentNote'])
+        && data.startDate is timestamp
+        && data.endDate is timestamp
+        && data.endDate > data.startDate
+        && data.guestName is string && data.guestName.size() > 0 && data.guestName.size() <= 120
+        && data.guestPhone is string && data.guestPhone.size() <= 40
+        && data.guestEmail is string && data.guestEmail.size() <= 200
+        && isValidPriceNumber(data.totalPrice)
+        && isValidBookingType(data.type)
+        && (!('createdByUid' in data) || (data.createdByUid is string && data.createdByUid.size() > 0 && data.createdByUid.size() <= 128))
+        && (!('paymentNote' in data) || (data.paymentNote is string && data.paymentNote.size() <= 300));
+    }
+
+    match /config/prices {
+      allow get: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidPrices(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /config/discounts {
+      allow get: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidDiscounts(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /config/marketRates {
+      allow get: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidMarketRates(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /config/publicKeys {
+      allow get: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidPublicKeys(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /config/contactInfo {
+      allow get: if isAdmin()
+        || (isVerifiedGoogleUser() && exists(/databases/$(database)/documents/bookings/$(request.auth.uid)));
+      allow create, update: if isAdmin() && isValidContactInfo(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /config/hostPrivate {
+      allow get: if isAdmin();
+      allow create, update: if isAdmin() && isValidHostPrivate(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /config/adminKeys {
+      allow get: if isAdmin();
+      allow create, update: if isAdmin() && isValidAdminKeys(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /config/keys {
+      allow get: if isAdmin();
+      allow create, update: if isAdmin() && isValidLegacyKeys(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /holidays/{holidayId} {
+      allow get, list: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidHoliday(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /availability/{entryId} {
+      allow get, list: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidAvailability(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isAdmin()
+        || (isVerifiedGoogleUser() && bookingId == request.auth.uid && (resource == null || resource.data.get('createdByUid', '') == request.auth.uid));
+      allow list: if isAdmin();
+      allow create: if (isAdmin() && isValidBooking(request.resource.data))
+        || (
+          isVerifiedGoogleUser()
+          && bookingId == request.auth.uid
+          && isValidBooking(request.resource.data)
+          && request.resource.data.type == 'pending'
+          && !('paymentNote' in request.resource.data)
+          && 'createdByUid' in request.resource.data
+          && request.resource.data.createdByUid == request.auth.uid
+          && request.resource.data.guestEmail.lower() == request.auth.token.get('email', '').lower()
+          && request.resource.data.totalPrice >= 1
+          && request.resource.data.totalPrice <= 100000
+          && request.resource.data.guestName.matches(".*\\S.*")
+          && request.resource.data.guestPhone.matches("^[0-9+().\\s-]{7,40}$")
+          && request.resource.data.guestPhone.matches(".*[0-9].*")
+          && isValidEmail(request.resource.data.guestEmail)
+          && isWithinGuestBookingWindow(request.resource.data.startDate, request.resource.data.endDate)
+        );
+      allow update: if isAdmin()
+        && isValidBooking(request.resource.data)
+        && request.resource.data.get('createdByUid', '') == resource.data.get('createdByUid', '');
+      allow delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
