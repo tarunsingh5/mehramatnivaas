@@ -1,0 +1,332 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-25T07:49:31-08:00",
+  "updated_display": "Fri, Dec 25, 2026 (7:49 AM PST)",
+  "property": {
+    "title": "Meyers / South Lake Tahoe Home",
+    "subtitle": "Meyers / South Lake Tahoe, CA 96150 \u00b7 2,286 sq ft, 2-story, built 2004, ~4:12\u20135:12 comp shingle",
+    "elevation_label": "Meyers \u00b7 ~6,300 ft",
+    "county_label": "El Dorado County, CA",
+    "default_footprint_sqft": 1850,
+    "design_pg_psf": 150.0,
+    "design_pf_psf": 105.0,
+    "monitor_threshold_psf": 40.0,
+    "clear_threshold_psf": 55.0
+  },
+  "base_swe_flat": 1.359,
+  "flfc1_obs_swe": 1.0,
+  "flfc1_obs_utc": "2026-12-25 06",
+  "base_psf_override": null,
+  "base_source_note": "FLFC1 sensor 1.00\" SWE (Dec 24 10 PM PST) bridged with Open-Meteo hourly precip/melt through 7 AM PST (+0.36\" SWE) = 1.36\" flat (7.1 psf flat / 6.4 psf pitched).",
+  "reset_info": {
+    "last_reset_at": null,
+    "reset_load_psf": null,
+    "note": null
+  },
+  "weather_watch": {
+    "active": true,
+    "title": "Avalanche Watch",
+    "badge": "Fri 5 AM \u2013 Sat 5 AM",
+    "summary": "AVAREV Also active: Winter Storm Warning, Winter Weather Advisory."
+  },
+  "ice_dam_watch": {
+    "badge": "Right-Eave Icicles (10\u201320\")",
+    "summary": "3:21 PM pre-storm photos confirm left eave stayed completely icicle-free and porch icicles remained small (~2\u20136\"), while the shaded upper right eave held its full ~10\u201320\" icicle curtain with no visible melt channels as temperatures begin dropping ahead of tonight's Christmas Eve storm."
+  },
+  "photo_baseline": {
+    "badge": "Thu, Dec 24 \u00b7 3:21 PM PST",
+    "header_chip": "Photo-Refined (3:21 PM PST)",
+    "bullets": [
+      {
+        "label": "Roof geometry:",
+        "text": "Symmetrical wood-frame gable, ~4:12\u20135:12 pitch (~18\u00b0\u201323\u00b0) composition shingle; front porch overhang ~2.5:12\u20133.5:12."
+      },
+      {
+        "label": "Pre-storm snowpack:",
+        "text": "Settled to ~3\u20135\" on the sunny left slope (small thin spot near upper ridge) and ~4\u20136\" uniform blanket on the shaded right slope and porch with zero sliding \u2014 matches ~4.5\u20134.6 psf SAFE baseline heading into tonight's storm."
+      },
+      {
+        "label": "Late-afternoon transition:",
+        "text": "Left eave remained completely clear of icicles and front porch held minor ~2\u20136\" tips as sun dropped and high clouds thickened ahead of the Winter Weather Advisory."
+      },
+      {
+        "label": "Icicles / ice-dam watch:",
+        "text": "Shaded upper right eave showed virtually zero afternoon melt-off, keeping dense ~10\u201320\" icicles (heaviest near rear-right corner & above right upstairs window) with no visible heat-tape melt channels."
+      }
+    ]
+  },
+  "stations_header": "Nearby Observed SWE Stations (NOHRSC, 2026-12-25 06 UTC)",
+  "stations_updated_note": "Latest published Sierra Nevada sensor readings (2026-12-25 06 UTC). Fallen Leaf Lake matches Meyers' ~6,300 ft elevation.",
+  "stations": [
+    {
+      "id": "FLFC1",
+      "name": "Fallen Leaf Lake",
+      "elev": "6,260 ft",
+      "swe": 1.0,
+      "note": "Closest match to Meyers (~6,300 ft) \u2014 baseline used",
+      "highlight": true
+    },
+    {
+      "id": "THOC1",
+      "name": "Tahoe City Cross",
+      "elev": "6,791 ft",
+      "swe": 2.3,
+      "note": "North shore, ~500 ft higher",
+      "highlight": false
+    },
+    {
+      "id": "HGNC1",
+      "name": "Hagan's Meadow SNOTEL",
+      "elev": "7,792 ft",
+      "swe": 3.6,
+      "note": "South shore upper basin",
+      "highlight": false
+    },
+    {
+      "id": "HVNC1",
+      "name": "Heavenly Valley SNOTEL",
+      "elev": "8,573 ft",
+      "swe": 5.8,
+      "note": "Upper mountain benchmark",
+      "highlight": false
+    },
+    {
+      "id": "ECOC1",
+      "name": "Echo Peak",
+      "elev": "7,651 ft",
+      "swe": 8.4,
+      "note": "Sierra crest wind-loaded zone",
+      "highlight": false
+    }
+  ],
+  "forecast_days": [
+    {
+      "date": "2026-12-25",
+      "label": "Fri 12/25",
+      "hi": 35,
+      "lo": 23,
+      "snow": 0.0,
+      "rain": 0.0,
+      "slr": 10,
+      "meltSwePitched": 0.1092,
+      "meltSweFlat": 0.0655,
+      "snowLevel": "Dry",
+      "cond": "Dry (rem. day)",
+      "ros": false
+    },
+    {
+      "date": "2026-12-26",
+      "label": "Sat 12/26",
+      "hi": 38,
+      "lo": 20,
+      "snow": 9.49,
+      "rain": 0.03,
+      "slr": 9,
+      "meltSwePitched": 0.0474,
+      "meltSweFlat": 0.0274,
+      "snowLevel": "4,000\u20136,600",
+      "cond": "Moderate snow",
+      "ros": false
+    },
+    {
+      "date": "2026-12-27",
+      "label": "Sun 12/27",
+      "hi": 38,
+      "lo": 18,
+      "snow": 0.0,
+      "rain": 0.0,
+      "slr": 9,
+      "meltSwePitched": 0.1567,
+      "meltSweFlat": 0.0973,
+      "snowLevel": "Dry",
+      "cond": "Foggy",
+      "ros": false
+    },
+    {
+      "date": "2026-12-28",
+      "label": "Mon 12/28",
+      "hi": 37,
+      "lo": 22,
+      "snow": 6.24,
+      "rain": 0.0,
+      "slr": 9,
+      "meltSwePitched": 0.0381,
+      "meltSweFlat": 0.0223,
+      "snowLevel": "3,500\u20135,000",
+      "cond": "Moderate snow",
+      "ros": false
+    },
+    {
+      "date": "2026-12-29",
+      "label": "Tue 12/29",
+      "hi": 33,
+      "lo": 19,
+      "snow": 2.87,
+      "rain": 0.38,
+      "slr": 9,
+      "meltSwePitched": 0.0302,
+      "meltSweFlat": 0.017,
+      "snowLevel": "3,900\u20135,600",
+      "cond": "Rain-on-snow / mix",
+      "ros": true
+    },
+    {
+      "date": "2026-12-30",
+      "label": "Wed 12/30",
+      "hi": 37,
+      "lo": 28,
+      "snow": 3.9,
+      "rain": 4.5,
+      "slr": 9,
+      "meltSwePitched": 0.2012,
+      "meltSweFlat": 0.1688,
+      "snowLevel": "5,000\u20136,800",
+      "cond": "Rain-on-snow / mix",
+      "ros": true
+    },
+    {
+      "date": "2026-12-31",
+      "label": "Thu 12/31",
+      "hi": 31,
+      "lo": 26,
+      "snow": 14.24,
+      "rain": 0.0,
+      "slr": 11,
+      "meltSwePitched": 0.0102,
+      "meltSweFlat": 0.0035,
+      "snowLevel": "3,800\u20135,000",
+      "cond": "Heavy snow",
+      "ros": false
+    },
+    {
+      "date": "2027-01-01",
+      "label": "Fri 1/1",
+      "hi": 36,
+      "lo": 30,
+      "snow": 2.69,
+      "rain": 0.56,
+      "slr": 9,
+      "meltSwePitched": 0.0502,
+      "meltSweFlat": 0.0304,
+      "snowLevel": "4,800\u20136,400",
+      "cond": "Rain-on-snow / mix",
+      "ros": true
+    },
+    {
+      "date": "2027-01-02",
+      "label": "Sat 1/2",
+      "hi": 35,
+      "lo": 21,
+      "snow": 0.59,
+      "rain": 0.01,
+      "slr": 10,
+      "meltSwePitched": 0.092,
+      "meltSweFlat": 0.0492,
+      "snowLevel": "4,400\u20134,700",
+      "cond": "Light snow",
+      "ros": false
+    },
+    {
+      "date": "2027-01-03",
+      "label": "Sun 1/3",
+      "hi": 38,
+      "lo": 18,
+      "snow": 0.0,
+      "rain": 0.0,
+      "slr": 9,
+      "meltSwePitched": 0.1598,
+      "meltSweFlat": 0.0973,
+      "snowLevel": "Dry",
+      "cond": "Foggy",
+      "ros": false
+    },
+    {
+      "date": "2027-01-04",
+      "label": "Mon 1/4",
+      "hi": 36,
+      "lo": 24,
+      "snow": 3.29,
+      "rain": 0.2,
+      "slr": 9,
+      "meltSwePitched": 0.1279,
+      "meltSweFlat": 0.0723,
+      "snowLevel": "4,100\u20135,600",
+      "cond": "Rain-on-snow / mix",
+      "ros": true
+    }
+  ],
+  "alerts": [
+    {
+      "event": "Avalanche Watch",
+      "headline": "Avalanche Watch issued December 25 at 5:43AM PST by NWS Reno NV",
+      "onset": "2026-12-25T05:43:00-08:00",
+      "ends": "2026-12-26T05:45:00-08:00",
+      "window": "Fri 5 AM \u2013 Sat 5 AM",
+      "summary": "AVAREV"
+    },
+    {
+      "event": "Winter Storm Warning",
+      "headline": "Winter Storm Warning issued December 25 at 1:44AM PST until December 26 at 10:00PM PST by NWS Reno NV",
+      "onset": "2026-12-26T04:00:00-08:00",
+      "ends": "2026-12-26T22:00:00-08:00",
+      "window": "Sat 4 AM \u2013 Sat 10 PM",
+      "summary": "...SNOW, GUSTY WINDS AND TRAVEL IMPACTS CONTINUE FOR THE CHRISTMAS HOLIDAY WEEKEND..."
+    },
+    {
+      "event": "Winter Weather Advisory",
+      "headline": "Winter Weather Advisory issued December 25 at 1:44AM PST until December 25 at 10:00AM PST by NWS Reno NV",
+      "onset": "2026-12-25T01:44:00-08:00",
+      "ends": "2026-12-25T10:00:00-08:00",
+      "window": "Fri 1 AM \u2013 Fri 10 AM",
+      "summary": "...SNOW, GUSTY WINDS AND TRAVEL IMPACTS CONTINUE FOR THE CHRISTMAS HOLIDAY WEEKEND..."
+    }
+  ],
+  "ktvl_cli": {
+    "date": "2026-12-24",
+    "precip_in": 0.0,
+    "max_temp_f": 43,
+    "min_temp_f": 17,
+    "peak_gust_mph": 51
+  },
+  "summary": {
+    "total_snow_in": 43.31,
+    "total_rain_in": 5.68,
+    "ros_days": 4,
+    "peak_rain_in": 4.5,
+    "peak_rain_label": "Wed 12/30",
+    "pitched": {
+      "current_psf": 6.4,
+      "current_pct_pf": 6.1,
+      "current_lbs": 11766,
+      "current_status": "SAFE",
+      "today_eod_psf": 5.8,
+      "today_eod_status": "SAFE",
+      "peak_psf": 32.6,
+      "peak_pct_pf": 31.1,
+      "peak_lbs": 60323,
+      "peak_status": "SAFE",
+      "peak_label": "Mon 1/4",
+      "peak_date": "2027-01-04",
+      "peak_psf_no_melt": 39.0,
+      "peak_status_no_melt": "SAFE",
+      "total_melt_psf": 5.7
+    },
+    "flat": {
+      "current_psf": 7.1,
+      "current_pct_pf": 6.7,
+      "current_lbs": 13074,
+      "current_status": "SAFE",
+      "today_eod_psf": 6.7,
+      "today_eod_status": "SAFE",
+      "peak_psf": 40.9,
+      "peak_pct_pf": 39.0,
+      "peak_lbs": 75757,
+      "peak_status": "MONITOR",
+      "peak_label": "Mon 1/4",
+      "peak_date": "2027-01-04",
+      "peak_psf_no_melt": 45.3,
+      "peak_status_no_melt": "MONITOR",
+      "total_melt_psf": 3.8
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "last_reset_at": null,
+  "reset_load_psf": null,
+  "reset_baseline_station_swe": null,
+  "last_processed_gmail_msg_id": null,
+  "last_processed_gmail_internal_date": 0,
+  "last_processed_imap_uid": 907947,
+  "last_email_sent_date": "2026-12-24",
+  "latest_photo_observation": {
+    "badge": "Thu, Dec 24 \u00b7 3:21 PM PST",
+    "header_chip": "Photo-Refined (3:21 PM PST)",
+    "ice_badge": "Right-Eave Icicles (10\u201320\")",
+    "ice_summary": "3:21 PM pre-storm photos confirm left eave stayed completely icicle-free and porch icicles remained small (~2\u20136\"), while the shaded upper right eave held its full ~10\u201320\" icicle curtain with no visible melt channels as temperatures begin dropping ahead of tonight's Christmas Eve storm.",
+    "bullets": [
+      {
+        "label": "Roof geometry:",
+        "text": "Symmetrical wood-frame gable, ~4:12\u20135:12 pitch (~18\u00b0\u201323\u00b0) composition shingle; front porch overhang ~2.5:12\u20133.5:12."
+      },
+      {
+        "label": "Pre-storm snowpack:",
+        "text": "Settled to ~3\u20135\" on the sunny left slope (small thin spot near upper ridge) and ~4\u20136\" uniform blanket on the shaded right slope and porch with zero sliding \u2014 matches ~4.5\u20134.6 psf SAFE baseline heading into tonight's storm."
+      },
+      {
+        "label": "Late-afternoon transition:",
+        "text": "Left eave remained completely clear of icicles and front porch held minor ~2\u20136\" tips as sun dropped and high clouds thickened ahead of the Winter Weather Advisory."
+      },
+      {
+        "label": "Icicles / ice-dam watch:",
+        "text": "Shaded upper right eave showed virtually zero afternoon melt-off, keeping dense ~10\u201320\" icicles (heaviest near rear-right corner & above right upstairs window) with no visible heat-tape melt channels."
+      }
+    ]
+  },
+  "last_run_at": "2026-12-25T07:49:31-08:00"
+}

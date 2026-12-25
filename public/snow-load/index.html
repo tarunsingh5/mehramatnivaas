@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meyers / South Lake Tahoe Home — Roof Snow Load Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M32 12v40M14.7 22l34.6 20M49.3 22L14.7 42' stroke='%2338bdf8' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .scenario-btn-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    }
+    .scenario-btn-inactive {
+      background-color: transparent;
+      color: #475569;
+    }
+    .scenario-btn-inactive:hover {
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Header Banner -->
+  <header class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <a href="../" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">
+              ← Mehramat Nivaas
+            </a>
+            <span id="elevChip" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30">
+              Meyers · ~6,300 ft
+            </span>
+            <span id="countyChip" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+              El Dorado County, CA
+            </span>
+            <span id="headerPhotoChip" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
+              Photo-Refined (11:43 AM PST)
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+              Public Forecast View
+            </span>
+          </div>
+          <h1 id="propertyTitle" class="text-xl sm:text-2xl font-bold tracking-tight">
+            Meyers / South Lake Tahoe Home — Roof Snow Load Projection
+          </h1>
+          <p class="text-sm text-slate-400 mt-0.5">
+            <span id="propertySubtitle">Meyers / South Lake Tahoe, CA 96150 · 2,286 sq ft, 2-story, built 2004, ~4:12–5:12 comp shingle</span>
+          </p>
+          <div class="mt-2.5 flex flex-wrap items-center gap-2">
+            <span id="forecastUpdatedBadge" title="Auto-refreshes live in browser &amp; via GitHub Actions"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-slate-800/90 text-slate-200 border border-slate-700 tabular-nums">
+              <span id="forecastFreshDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+              <span id="forecastSourceTag" class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[10px] font-bold uppercase tracking-wide">Snapshot</span>
+              <span class="text-slate-400 font-semibold uppercase tracking-wide text-[10px]">Forecast Last Updated</span>
+              <strong id="updatedTimestamp" class="text-white font-semibold">Wed, Dec 23, 2026 (Midday PST)</strong>
+              <span id="updatedRelative" class="text-slate-400"></span>
+            </span>
+            <button id="btnRefreshLive" type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+              <span id="refreshIcon" aria-hidden="true">↻</span>
+              <span id="refreshLabel">Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scenario & Melt Toggles -->
+        <div class="flex flex-wrap items-center gap-2 self-start lg:self-center">
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button id="btnPitched" type="button"
+              class="scenario-btn-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap">
+              Pitched Roof (0.90 / 0.75)
+            </button>
+            <button id="btnFlat" type="button"
+              class="scenario-btn-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap">
+              Ground / Flat (1.00 / 0.80)
+            </button>
+          </div>
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200" title="Toggle hourly temperature + Sierra solar + heated-roof basal melt estimate">
+            <button id="btnMeltOn" type="button"
+              class="scenario-btn-active px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap">
+              Est. Melt: ON
+            </button>
+            <button id="btnMeltOff" type="button"
+              class="scenario-btn-inactive px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap">
+              No-Melt
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- View Switcher: Forecast | History -->
+    <nav class="flex flex-wrap items-center justify-between gap-2" aria-label="Dashboard views">
+      <div class="inline-flex p-1 bg-white rounded-xl border border-slate-200 shadow-sm">
+        <button id="tabBtnForecast" type="button"
+          class="scenario-btn-active px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap">
+          Forecast
+        </button>
+        <button id="tabBtnHistory" type="button"
+          class="scenario-btn-inactive px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5">
+          <span>History &amp; Swings</span>
+          <span id="historyCountBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700 tabular-nums">0</span>
+        </button>
+      </div>
+      <span id="tabSubtitleHint" class="text-xs text-slate-500"></span>
+    </nav>
+
+    <div id="forecastView" class="space-y-6">
+    <!-- Dynamic Scenario Alert Banner -->
+    <div id="alertBanner" class="rounded-xl border px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+    </div>
+
+    <!-- Optional Reset Notice Banner (hidden when no reset active) -->
+    <div id="resetNotice" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/90 text-indigo-950 px-4 py-2.5 text-xs flex items-center justify-between gap-2">
+    </div>
+
+    <!-- Weather Watch, Ice-Dam & Thresholds Strip -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div id="watchCard" class="rounded-xl border border-sky-200 bg-sky-50/80 px-4 py-3">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span id="watchTitle" class="text-xs font-bold uppercase tracking-wide text-sky-900">Winter Storm Watch</span>
+          <span id="watchBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-200/80 text-sky-900 whitespace-nowrap">Thu 7 PM – Fri 10 AM</span>
+        </div>
+        <p id="watchSummary" class="text-xs text-sky-950 leading-relaxed">
+          NWS Reno watch for basin 4–8" (8–14" above 7,000 ft). Sat Dec 26 bumped on Weather Underground from 5.8" to 9.2" with rain-on-snow mix risk still flagged.
+        </p>
+      </div>
+
+      <div class="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="text-xs font-bold uppercase tracking-wide text-amber-900">Ice-Dam Eave Watch</span>
+          <span id="iceBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200/80 text-amber-900 whitespace-nowrap">Early Icicles</span>
+        </div>
+        <p id="iceSummary" class="text-xs text-amber-950 leading-relaxed">
+          11:43 AM photos show ~6–18" icicles along the left eave (above upstairs windows) and ~4–12" on the porch/right edge. Re-check after Dec 24–25 snow and Dec 26 rain-on-snow.
+        </p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="text-xs font-bold uppercase tracking-wide text-slate-700">Action Thresholds</span>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">ASCE 7 Ref.</span>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          <strong>Safe:</strong> &lt; 40 psf · <strong>Monitor:</strong> 40–55 psf · <strong>Clear Roof:</strong> ≥ 55 psf (calibrated to 2023 deflection history; est. P<sub>f</sub> = 105 psf).
+        </p>
+      </div>
+    </section>
+
+    <!-- Top KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Current Load -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+          <span id="currentDateLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Current Load</span>
+          <span id="currentStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline gap-2">
+            <span id="currentPsf" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tabular-nums">—</span>
+            <span class="text-sm font-semibold text-slate-500">psf</span>
+          </div>
+          <p id="currentSub" class="text-xs text-slate-600 mt-1.5 tabular-nums"></p>
+        </div>
+        <div class="mt-3 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div id="currentBar" class="h-full rounded-full transition-all duration-300"></div>
+        </div>
+        <p id="currentEodNote" class="mt-2 text-[11px] font-medium text-slate-500 tabular-nums"></p>
+      </div>
+
+      <!-- Peak 10-Day Projected Load -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Peak 10-Day Load</span>
+          <span id="peakStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline gap-2">
+            <span id="peakPsf" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tabular-nums">—</span>
+            <span class="text-sm font-semibold text-slate-500">psf</span>
+          </div>
+          <p id="peakSub" class="text-xs text-slate-600 mt-1.5 tabular-nums"></p>
+        </div>
+        <div class="mt-3 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div id="peakBar" class="h-full rounded-full transition-all duration-300"></div>
+        </div>
+        <button id="peakTrendBtn" type="button"
+          class="hidden mt-2 text-left text-[11px] font-medium text-slate-500 hover:text-slate-900 transition-colors cursor-pointer flex items-center justify-between gap-1 w-full tabular-nums">
+        </button>
+      </div>
+
+      <!-- 10-Day Forecast Storm Total -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">10-Day Precip Total</span>
+          <span id="rosDaysBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap">
+            — ROS Days
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline gap-2">
+            <span id="totalSnowVal" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tabular-nums">—</span>
+            <span class="text-sm font-semibold text-slate-500">snow</span>
+          </div>
+          <p id="totalRainSub" class="text-xs text-slate-600 mt-1.5 tabular-nums">
+            + — liquid rain
+          </p>
+        </div>
+        <p id="stormTotalLine" class="mt-3 text-xs text-slate-500">
+          Est. storm total: <span id="addedLoadTotal" class="font-semibold text-slate-800 tabular-nums">—</span> psf added<span id="meltLoadTotalWrap" class="hidden"> · <span id="meltLoadTotal" class="font-semibold text-teal-700 tabular-nums">—</span> psf melt</span>
+        </p>
+      </div>
+
+      <!-- Design Basis & Roof Footprint -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Design Standard</span>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+            ASCE 7 Ref.
+          </span>
+        </div>
+        <div class="mt-2.5">
+          <div class="flex items-baseline gap-2">
+            <span id="designPfVal" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tabular-nums">105</span>
+            <span class="text-sm font-semibold text-slate-500">psf (est. P<sub>f</sub>)</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1 tabular-nums">
+            From <strong id="designPgVal">150 psf</strong> ground load (P<sub>g</sub>) baseline
+          </p>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100">
+          <div class="flex items-center justify-between text-xs mb-1">
+            <label for="footprintSlider" class="text-slate-500 font-medium">Roof Footprint Est.</label>
+            <span id="footprintValue" class="font-bold text-slate-800 tabular-nums">1,850 sq ft</span>
+          </div>
+          <input id="footprintSlider" type="range" min="1400" max="2400" step="50" value="1850"
+            class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Chart Section -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">10-Day Cumulative Roof Load &amp; Precipitation</h2>
+          <p id="chartSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-0.5 bg-slate-400 inline-block border-t border-dashed border-slate-500"></span> No-Melt Bound
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-0.5 bg-amber-500 inline-block"></span> Monitor (40 psf)
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-0.5 bg-rose-600 inline-block"></span> Clear Roof (55 psf)
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-0.5 bg-slate-900 inline-block"></span> Est. Design (105 psf)
+          </span>
+        </div>
+      </div>
+      <div class="relative h-80 sm:h-96 w-full">
+        <canvas id="snowLoadChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Day-by-Day Breakdown Table -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Day-by-Day Load Forecast (<span id="tableDateRange">Dec 23 – Jan 2</span>)</h2>
+          <p class="text-xs text-slate-500">SWE conversion: 1" liquid water = 5.2 psf. Highlighted rows indicate rain-on-snow / mixed precipitation.</p>
+        </div>
+        <span id="tableScenarioTag" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 self-start sm:self-center"></span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+          <thead class="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+            <tr>
+              <th class="px-4 py-3 text-left">Date</th>
+              <th class="px-3 py-3 text-left">High / Low</th>
+              <th class="px-3 py-3 text-left">Snow Level</th>
+              <th class="px-3 py-3 text-right">Snow (in)</th>
+              <th class="px-3 py-3 text-right">Rain (in)</th>
+              <th class="px-3 py-3 text-right">Added Load</th>
+              <th class="px-3 py-3 text-right">Est. Melt</th>
+              <th class="px-3 py-3 text-right">Cumul. Load</th>
+              <th class="px-3 py-3 text-right">Est. Total lbs</th>
+              <th class="px-4 py-3 text-left">Status &amp; Notes</th>
+            </tr>
+          </thead>
+          <tbody id="forecastTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Bottom Grid: Photo Baseline + Stations + Assumptions -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Verified Photo Baseline & Nearby Stations -->
+      <div class="space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Verified Photo Baseline</h3>
+            <span id="photoBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+              Wed, Dec 23 · 11:43 AM PST
+            </span>
+          </div>
+          <ul id="photoBullets" class="text-xs text-slate-600 space-y-1.5 leading-relaxed list-disc pl-4"></ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 id="stationsHeader" class="text-sm sm:text-base font-bold text-slate-900 mb-1">Nearby Observed SWE Stations (NOHRSC)</h3>
+          <p id="stationsNote" class="text-xs text-slate-500 mb-4"></p>
+          <div class="space-y-3" id="stationList"></div>
+        </div>
+      </div>
+
+      <!-- Key Assumptions & Engineering Disclaimer -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 flex flex-col justify-between">
+        <div class="space-y-3">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Key Assumptions &amp; Methodology</h3>
+          <ul class="text-xs text-slate-600 space-y-2 leading-relaxed list-disc pl-4">
+            <li><strong>Starting Baseline:</strong> <span id="baseSourceNote"></span></li>
+            <li><strong>Physical Formula:</strong> 1 inch of liquid water (SWE) = <strong>5.2 psf</strong>. Daily added snow SWE = <code class="text-[11px] bg-slate-100 px-1 rounded">Snowfall ÷ SLR</code>, where SLR varies from <strong>9:1</strong> (warm wet Sierra snow) to <strong>12:1</strong> (cold powder).</li>
+            <li><strong>Rain-on-Snow Sponge Cap:</strong> Liquid rain retention is capped to the snowpack's holding capacity (<strong>35%</strong> of solid SWE pitched / <strong>45%</strong> flat; <strong>0</strong> on a bare roof). Excess rain drains as runoff instead of adding phantom weight, while overnight freezes (<code class="text-[11px] bg-slate-100 px-1 rounded">≤ 26°F</code> full, <code class="text-[11px] bg-slate-100 px-1 rounded">27–30°F</code> 50%) refreeze trapped liquid into solid snowpack.</li>
+            <li><strong>Roof Melt Estimate (Optional Toggle):</strong> Combines Open-Meteo hourly temperature-index melt (<code class="text-[11px] bg-slate-100 px-1 rounded">T &gt; 32°F</code>), Sierra solar radiation melt (<code class="text-[11px] bg-slate-100 px-1 rounded">&gt; 80 W/m²</code> &amp; <code class="text-[11px] bg-slate-100 px-1 rounded">T &gt; 24°F</code>), modest heated-roof basal melt (pitched only, <code class="text-[11px] bg-slate-100 px-1 rounded">T ≥ 28°F</code>), and warm-rain advective melt (<code class="text-[11px] bg-slate-100 px-1 rounded">0.007 × rain × (T − 32°F)</code>). Non-rain melt is scaled down on heavy storm/ROS days (<strong>0.35×</strong>) and cold freeze-thaw days (<strong>0.65×</strong>).</li>
+            <li><strong>Photo-Refined Retention Factors:</strong> <strong>Pitched Roof (Comp Shingle)</strong> uses <strong>0.90</strong> snow / <strong>0.75</strong> rain-on-snow (raised from 0.80 / 0.60 after observing the shallower ~4:12–5:12 pitch and zero sliding). <strong>Flat / Ground</strong> baseline keeps <strong>1.00</strong> snow / <strong>0.80</strong> rain-on-snow.</li>
+            <li><strong>El Dorado County Design Basis:</strong> Legacy City of SLT / Sierra Hydrotech 1990 baseline is <strong>150 psf</strong> ground snow load (P<sub>g</sub>); estimated flat-roof design load P<sub>f</sub> = 0.7 × 1.0 × 1.0 × 1.0 × 150 = <strong>105 psf</strong>. Starting Jan 1, 2026 (2025 CBC/CRC), El Dorado County uses ASCE 7-22 maps with adjusted load-combination factors.</li>
+            <li><strong>Real-Time Sensor Bridge &amp; Sources:</strong> Bridges the gap between NOHRSC Fallen Leaf Lake (<code class="text-[11px] bg-slate-100 px-1 rounded">FLFC1</code>, published once daily at 06 UTC / 10 PM PST) and the current hour using Open-Meteo hourly precip/melt. Extended projections beyond 5 days carry significant uncertainty.</li>
+          </ul>
+        </div>
+        <div class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 leading-relaxed">
+          <strong>Important Disclaimer:</strong> This is a meteorological estimate, not a structural inspection. Actual roof loads vary significantly with wind drifting, roof pitch, valleys, attic heat loss, shading, and ice dams. Verify exact engineered ratings against the 2004 El Dorado County permitted truss plans and consult a licensed structural engineer or local snow-removal professional if uncertain.
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <!-- History & Model Swings Tab View -->
+    <div id="historyView" class="hidden space-y-6">
+      <!-- Card 1: Peak Projection Trend Chart -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">10-Day Peak Projection Over Recent Runs</h2>
+            <p id="historyChartSubtitle" class="text-xs text-slate-500 mt-0.5">
+              Tracks how model runs have shifted the projected peak load vs. actual current roof load. Respects the Pitched / Flat toggle above.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 tabular-nums">
+              24h Range: <strong id="histRange24h">—</strong>
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 tabular-nums">
+              Highest Run: <strong id="histMaxRun">—</strong>
+            </span>
+            <span id="histLatestDeltaPill" class="px-2.5 py-1 rounded-lg border font-semibold tabular-nums">—</span>
+          </div>
+        </div>
+        <div class="relative h-72 sm:h-80 w-full">
+          <canvas id="historyTrendChart"></canvas>
+        </div>
+      </section>
+
+      <!-- Card 2: "What Changed?" Run-to-Run Diff -->
+      <section id="historyCompareCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">What Changed? Run-to-Run Comparison</h2>
+            <p class="text-xs text-slate-500">Compare any two snapshots to see which forecast days drove the load swing.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label class="text-slate-500 font-medium" for="comparePrevSelect">From</label>
+            <select id="comparePrevSelect" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+            <span class="text-slate-400">→</span>
+            <label class="text-slate-500 font-medium" for="compareCurrSelect">To</label>
+            <select id="compareCurrSelect" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+          </div>
+        </div>
+        <div class="px-5 py-3.5 bg-slate-50/70 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div id="compareReasonBanner" class="text-xs sm:text-sm text-slate-800 font-medium"></div>
+          <div class="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+            <span id="comparePeakDelta" class="px-2.5 py-1 rounded-full font-bold bg-slate-200 text-slate-800">Peak Δ —</span>
+            <span id="compareSnowDelta" class="px-2.5 py-1 rounded-full font-semibold bg-sky-100 text-sky-900">Snow Δ —</span>
+            <span id="compareRainDelta" class="px-2.5 py-1 rounded-full font-semibold bg-amber-100 text-amber-900">Rain Δ —</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+            <thead class="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+              <tr>
+                <th class="px-4 py-2.5 text-left">Forecast Day</th>
+                <th class="px-3 py-2.5 text-right">Snow (in)</th>
+                <th class="px-3 py-2.5 text-right">Snow Δ</th>
+                <th class="px-3 py-2.5 text-right">Rain (in)</th>
+                <th class="px-3 py-2.5 text-right">Rain Δ</th>
+                <th class="px-4 py-2.5 text-left">Notes</th>
+              </tr>
+            </thead>
+            <tbody id="compareDiffTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Card 3: Compact Run Timeline -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Run Timeline</h2>
+            <p class="text-xs text-slate-500">Tap any row to inspect what changed compared to the previous run.</p>
+          </div>
+          <span id="historyTimelineCount" class="text-xs font-semibold text-slate-500 tabular-nums"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+            <thead class="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+              <tr>
+                <th class="px-4 py-2.5 text-left">Run Time</th>
+                <th class="px-3 py-2.5 text-right">Current</th>
+                <th class="px-3 py-2.5 text-right">10-Day Peak</th>
+                <th class="px-3 py-2.5 text-right">Δ vs Prev</th>
+                <th class="px-3 py-2.5 text-right">10d Snow / Rain</th>
+                <th class="px-4 py-2.5 text-left">What Changed</th>
+              </tr>
+            </thead>
+            <tbody id="historyLogBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const PSF_PER_IN_WATER = 5.2;
+    const RAIN_MELT_COEFF = 0.007;
+    const OPEN_METEO_LIVE_URL = 'https://api.open-meteo.com/v1/forecast?latitude=38.855&longitude=-120.014&elevation=1920&past_days=2&forecast_days=11&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,rain_sum,snowfall_sum,weather_code&hourly=freezing_level_height,temperature_2m,precipitation,rain,snowfall,shortwave_radiation&temperature_unit=fahrenheit&precipitation_unit=inch&timezone=America%2FLos_Angeles';
+    const NWS_ALERTS_LIVE_URL = 'https://api.weather.gov/alerts/active?point=38.855,-120.014';
+
+    // Embedded Dec 23, 2026 baseline fallback in case ./data.json cannot be fetched (e.g., local file:// view)
+    const FALLBACK_DATA = {
+      schema_version: 1,
+      updated_at: "2026-12-23T12:00:00-08:00",
+      updated_display: "Wed, Dec 23, 2026 (Midday PST)",
+      property: {
+        title: "Meyers / South Lake Tahoe Home",
+        subtitle: "Meyers / South Lake Tahoe, CA 96150 · 2,286 sq ft, 2-story, built 2004, ~4:12–5:12 comp shingle",
+        elevation_label: "Meyers · ~6,300 ft",
+        county_label: "El Dorado County, CA",
+        default_footprint_sqft: 1850,
+        design_pg_psf: 150.0,
+        design_pf_psf: 105.0,
+        monitor_threshold_psf: 40.0,
+        clear_threshold_psf: 55.0
+      },
+      base_swe_flat: 1.20,
+      base_psf_override: null,
+      base_source_note: "Per homeowner report, roof was bare prior to the Sunday, Dec 20 storm. Starting SWE of 1.20\" uses NOHRSC Fallen Leaf Lake (FLFC1, 6,260 ft) = 6.2 psf flat / 5.6 psf pitched.",
+      reset_info: { last_reset_at: null, reset_load_psf: null, note: null },
+      weather_watch: {
+        active: true,
+        title: "Winter Storm Watch",
+        badge: "Thu 7 PM – Fri 10 AM",
+        summary: "NWS Reno watch for basin 4–8\" (8–14\" above 7,000 ft). Sat Dec 26 bumped on Weather Underground from 5.8\" to 9.2\" with rain-on-snow mix risk still flagged."
+      },
+      ice_dam_watch: {
+        badge: "Early Icicles",
+        summary: "11:43 AM photos show ~6–18\" icicles along the left eave (above upstairs windows) and ~4–12\" on the porch/right edge. Re-check after Dec 24–25 snow and Dec 26 rain-on-snow."
+      },
+      photo_baseline: {
+        badge: "Wed, Dec 23 · 11:43 AM PST",
+        header_chip: "Photo-Refined (11:43 AM PST)",
+        bullets: [
+          { label: "Roof geometry:", text: "Symmetrical wood-frame gable, ~4:12–5:12 pitch (~18°–23°) composition shingle; front porch overhang ~2.5:12–3.5:12." },
+          { label: "Snow coverage & drift:", text: "Uniform ~6–10\" blanket across both slopes with no heavy asymmetrical drifting or cornices." },
+          { label: "Sliding behavior:", text: "100% ridge-to-eave retention with zero sliding (neighbor's green ribbed metal roof on the left shed ~50–60% of its lower slope)." },
+          { label: "Icicles / ice dams:", text: "Early icicles forming along the left eave above upstairs windows (~6–18\") and front porch / right eave (~4–12\"). Watch closely after Dec 24–26 storms." }
+        ]
+      },
+      stations_header: "Nearby Observed SWE Stations (NOHRSC, Dec 22)",
+      stations_updated_note: "Latest published Sierra Nevada sensor readings (Dec 22 06 UTC; no newer Dec 23 FLFC1 reading yet). Fallen Leaf Lake matches Meyers' ~6,300 ft elevation.",
+      stations: [
+        { id: "FLFC1", name: "Fallen Leaf Lake",       elev: "6,260 ft", swe: 1.20, note: "Closest match to Meyers (~6,300 ft) — baseline used", highlight: true },
+        { id: "THOC1", name: "Tahoe City Cross",       elev: "6,791 ft", swe: 2.50, note: "North shore, ~500 ft higher", highlight: false },
+        { id: "HGNC1", name: "Hagan's Meadow SNOTEL",  elev: "7,792 ft", swe: 3.20, note: "South shore upper basin", highlight: false },
+        { id: "HVNC1", name: "Heavenly Valley SNOTEL", elev: "8,573 ft", swe: 5.70, note: "Upper mountain benchmark", highlight: false },
+        { id: "ECOC1", name: "Echo Peak",              elev: "7,651 ft", swe: 8.30, note: "Sierra crest wind-loaded zone", highlight: false }
+      ],
+      forecast_days: [
+        { date: "2026-12-23", label: "Wed 12/23", hi: 36, lo:  7, snow:  0.00, rain: 0.00, slr: 12, snowLevel: "Dry",         cond: "Cloudy & cold · 6–10\" obs.", ros: false },
+        { date: "2026-12-24", label: "Thu 12/24", hi: 39, lo: 24, snow:  0.95, rain: 0.00, slr: 11, snowLevel: "~5,800 ft",   cond: "Watch starts 7 PM PST",        ros: false },
+        { date: "2026-12-25", label: "Fri 12/25", hi: 38, lo: 21, snow:  4.98, rain: 0.02, slr: 10, snowLevel: "~5,500 ft",   cond: "Watch thru 10 AM PST",         ros: false },
+        { date: "2026-12-26", label: "Sat 12/26", hi: 41, lo: 23, snow:  5.50, rain: 1.34, slr:  9, snowLevel: "6,200–7,000", cond: "ROS spike (WU 9.2\" snow)",    ros: true },
+        { date: "2026-12-27", label: "Sun 12/27", hi: 33, lo: 14, snow:  0.23, rain: 0.00, slr: 12, snowLevel: "~5,000 ft",   cond: "Mostly sunny & cold",          ros: false },
+        { date: "2026-12-28", label: "Mon 12/28", hi: 38, lo: 13, snow:  1.17, rain: 0.00, slr: 11, snowLevel: "~5,500 ft",   cond: "Light snow late",              ros: false },
+        { date: "2026-12-29", label: "Tue 12/29", hi: 39, lo: 21, snow: 10.80, rain: 0.02, slr: 10, snowLevel: "~5,600 ft",   cond: "Heavy snow (WU 12.0\")",       ros: false },
+        { date: "2026-12-30", label: "Wed 12/30", hi: 40, lo: 29, snow: 16.16, rain: 0.30, slr:  9, snowLevel: "6,000–6,400", cond: "Heavy wet snow + mix",         ros: true },
+        { date: "2026-12-31", label: "Thu 12/31", hi: 40, lo: 30, snow:  3.74, rain: 0.03, slr:  9, snowLevel: "~6,000 ft",   cond: "Light snow (WU 12.5\")",       ros: false },
+        { date: "2027-01-01", label: "Fri 1/1",   hi: 39, lo: 30, snow: 17.99, rain: 0.30, slr:  9, snowLevel: "6,100–6,500", cond: "Heavy wet snow + mix",         ros: true },
+        { date: "2027-01-02", label: "Sat 1/2",   hi: 39, lo: 25, snow:  5.20, rain: 0.19, slr:  9, snowLevel: "6,000–6,500", cond: "Snow changing to rain",        ros: true }
+      ]
+    };
+
+    // --- State ---
+    let APP_DATA = FALLBACK_DATA;
+    let usingFallbackData = true;
+    let dataSourceMode = 'fallback'; // 'fallback' | 'snapshot' | 'live'
+    let snapshotUpdatedDisplay = '';
+    let isRefreshingLive = false;
+    let scenario = 'pitched'; // Default to photo-refined Pitched Roof (0.90 / 0.75)
+    let includeMelt = true;   // Default to melt-adjusted projection (with no-melt upper bound shown)
+    let roofFootprint = 1850;
+    let chartInstance = null;
+    let activeTab = 'forecast'; // 'forecast' | 'history'
+    let HISTORY_ENTRIES = [];
+    let LIVE_HISTORY_ENTRY = null;
+    let historyChartInstance = null;
+    let compareCurrIdx = null;
+    let comparePrevIdx = null;
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getParams() {
+      const p = APP_DATA.property || {};
+      return {
+        designPg: Number(p.design_pg_psf ?? 150.0),
+        designPf: Number(p.design_pf_psf ?? 105.0),
+        monitorThreshold: Number(p.monitor_threshold_psf ?? 40.0),
+        clearThreshold: Number(p.clear_threshold_psf ?? 55.0)
+      };
+    }
+
+    function computeSeries(mode, withMelt = includeMelt) {
+      const isFlat = mode === 'flat';
+      const snowFactor = isFlat ? 1.00 : 0.90;
+      const rainRet = isFlat ? 0.80 : 0.75;
+      const spongeCap = isFlat ? 0.45 : 0.35;
+      const meltKey = isFlat ? 'meltSweFlat' : 'meltSwePitched';
+      const { designPf } = getParams();
+
+      let solidSwe;
+      if (APP_DATA.base_psf_override !== null && APP_DATA.base_psf_override !== undefined) {
+        solidSwe = Number(APP_DATA.base_psf_override) / PSF_PER_IN_WATER;
+      } else {
+        solidSwe = Number(APP_DATA.base_swe_flat ?? 0) * snowFactor;
+      }
+      let liquidSwe = 0;
+
+      const days = Array.isArray(APP_DATA.forecast_days) ? APP_DATA.forecast_days : [];
+      return days.map(d => {
+        const snow = Number(d.snow || 0);
+        const rain = Number(d.rain || 0);
+        const slr = Math.max(1, Number(d.slr || 10));
+        const loF = Number(d.lo ?? 20);
+
+        const snowSwe = (snow / slr) * snowFactor;
+        solidSwe += snowSwe;
+
+        const rawRainSwe = rain * rainRet;
+        const headroom = Math.max(0, solidSwe * spongeCap - liquidSwe);
+        const rainSwe = Math.min(rawRainSwe, headroom);
+        liquidSwe += rainSwe;
+        const rainCapped = (rawRainSwe - rainSwe) > 0.01;
+
+        const addedSwe = snowSwe + rainSwe;
+        const preMeltSwe = solidSwe + liquidSwe;
+        const potMeltSwe = withMelt ? Math.max(0, Number(d[meltKey] || 0)) : 0;
+        const actMelt = Math.min(preMeltSwe, potMeltSwe);
+        const solidMelt = Math.min(solidSwe, actMelt);
+        solidSwe -= solidMelt;
+        liquidSwe = Math.max(0, liquidSwe - (actMelt - solidMelt));
+        liquidSwe = Math.min(liquidSwe, solidSwe * spongeCap);
+        const actualMeltSwe = Math.max(0, preMeltSwe - (solidSwe + liquidSwe));
+
+        if (loF <= 26) {
+          solidSwe += liquidSwe;
+          liquidSwe = 0;
+        } else if (loF <= 30) {
+          const refrozen = liquidSwe * 0.5;
+          solidSwe += refrozen;
+          liquidSwe -= refrozen;
+        }
+
+        const cumSwe = Math.max(0, solidSwe + liquidSwe);
+        const addedPsf = addedSwe * PSF_PER_IN_WATER;
+        const meltPsf = actualMeltSwe * PSF_PER_IN_WATER;
+        const netPsf = addedPsf - meltPsf;
+        const cumPsf = cumSwe * PSF_PER_IN_WATER;
+        const pctPf = (cumPsf / designPf) * 100;
+        const totalLbs = Math.round(cumPsf * roofFootprint);
+        const rainKeptIn = Number(rainSwe.toFixed(3));
+        const rainRunoffIn = Number(Math.max(0, rain - rainSwe).toFixed(3));
+        return { ...d, snow, rain, slr, addedSwe, addedPsf, meltSwe: actualMeltSwe, meltPsf, netPsf, cumPsf, pctPf, totalLbs, rainKeptIn, rainRunoffIn, rainCapped };
+      });
+    }
+
+    function computeCurrentNow(mode) {
+      const isFlat = mode === 'flat';
+      const snowFactor = isFlat ? 1.00 : 0.90;
+      const { designPf } = getParams();
+      let nowSwe;
+      if (APP_DATA.base_psf_override !== null && APP_DATA.base_psf_override !== undefined) {
+        nowSwe = Number(APP_DATA.base_psf_override) / PSF_PER_IN_WATER;
+      } else {
+        nowSwe = Number(APP_DATA.base_swe_flat ?? 0) * snowFactor;
+      }
+      const nowPsf = Math.max(0, nowSwe * PSF_PER_IN_WATER);
+      const nowPctPf = (nowPsf / designPf) * 100;
+      const nowLbs = Math.round(nowPsf * roofFootprint);
+      return { nowSwe, nowPsf, nowPctPf, nowLbs, nowStatus: getStatusInfo(nowPsf) };
+    }
+
+    function getStatusInfo(psf) {
+      const { monitorThreshold, clearThreshold } = getParams();
+      if (psf >= clearThreshold) {
+        return {
+          label: "CLEAR ROOF",
+          badgeCls: "bg-rose-100 text-rose-800 border border-rose-300",
+          barCls: "bg-rose-600"
+        };
+      }
+      if (psf >= monitorThreshold) {
+        return {
+          label: "MONITOR",
+          badgeCls: "bg-amber-100 text-amber-800 border border-amber-300",
+          barCls: "bg-amber-500"
+        };
+      }
+      return {
+        label: "SAFE",
+        badgeCls: "bg-emerald-100 text-emerald-800 border border-emerald-300",
+        barCls: "bg-emerald-500"
+      };
+    }
+
+    function formatRelativeAge(isoStr) {
+      const ts = Date.parse(isoStr || '');
+      if (Number.isNaN(ts)) {
+        return { text: '', ageMs: null };
+      }
+      const diffMs = Math.max(0, Date.now() - ts);
+      const mins = Math.floor(diffMs / 60000);
+      if (mins < 1) {
+        return { text: '(just now)', ageMs: diffMs };
+      }
+      if (mins < 60) {
+        return { text: `(${mins}m ago)`, ageMs: diffMs };
+      }
+      if (mins < 1440) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return { text: m === 0 ? `(${h}h ago)` : `(${h}h ${m}m ago)`, ageMs: diffMs };
+      }
+      const d = Math.floor(mins / 1440);
+      const h = Math.floor((mins % 1440) / 60);
+      return { text: h === 0 ? `(${d}d ago)` : `(${d}d ${h}h ago)`, ageMs: diffMs };
+    }
+
+    function getPacificNowParts(date = new Date()) {
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Los_Angeles',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        hour12: false
+      });
+      const parts = {};
+      for (const p of fmt.formatToParts(date)) {
+        if (p.type !== 'literal') parts[p.type] = p.value;
+      }
+      const rawHour = Number(parts.hour);
+      const hour = rawHour === 24 ? 0 : rawHour;
+      return {
+        todayStr: `${parts.year}-${parts.month}-${parts.day}`,
+        hour
+      };
+    }
+
+    function formatPacificDisplay(date = new Date()) {
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Los_Angeles',
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short'
+      });
+      const parts = {};
+      for (const p of fmt.formatToParts(date)) {
+        if (p.type !== 'literal') parts[p.type] = p.value;
+      }
+      return `${parts.weekday}, ${parts.month} ${parts.day}, ${parts.year} (${parts.hour}:${parts.minute} ${parts.dayPeriod} ${parts.timeZoneName})`;
+    }
+
+    function toFeet(val, unit) {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return null;
+      const u = String(unit || 'm').trim().toLowerCase();
+      if (u === 'ft' || u === 'feet' || u === 'foot') return Number(val);
+      return Number(val) * 3.28084;
+    }
+
+    function chooseSlr(hiF, rainIn) {
+      if (rainIn >= 0.05 || hiF >= 36.0) return 9;
+      if (hiF >= 32.0) return 10;
+      if (hiF >= 26.0) return 11;
+      return 12;
+    }
+
+    function computeDayMeltSwe(hours, hiF, loF, snowSweIn, rainIn, mode = 'pitched') {
+      const isPitched = mode === 'pitched';
+      const kT = isPitched ? 0.06 : 0.04;
+      const kSw = isPitched ? 0.000028 : 0.000018;
+      const basalHr = isPitched ? (0.025 / 24.0) : 0.0;
+
+      let mTemp = 0.0;
+      let mSolar = 0.0;
+      let mBasal = 0.0;
+      let mRain = 0.0;
+      for (const h of hours) {
+        const t = h.tempF;
+        if (t === null || t === undefined || Number.isNaN(t)) continue;
+        const sw = Number(h.sw || 0);
+        const hRain = Number(h.rain || 0);
+        if (t > 32.0) {
+          mTemp += kT * (t - 32.0) / 24.0;
+          if (hRain > 0.0) mRain += RAIN_MELT_COEFF * hRain * (t - 32.0);
+        }
+        if (sw > 80.0 && t > 24.0) {
+          const tempScale = Math.min(1.0, Math.max(0.0, (t - 24.0) / 8.0));
+          mSolar += kSw * sw * tempScale;
+        }
+        if (t >= 28.0) mBasal += basalHr;
+      }
+
+      let total = mTemp + mSolar + mBasal;
+      if (rainIn >= 0.25 || snowSweIn >= 0.40) {
+        total *= 0.35;
+      } else if (loF < 20.0 && hiF < 35.0) {
+        total *= 0.65;
+      }
+      total += mRain;
+      return Number(Math.max(0, total).toFixed(4));
+    }
+
+    function wmoConditionLabel(code, snowIn, rainIn, ros) {
+      if (ros && snowIn >= 8.0) return 'Heavy wet snow + mix';
+      if (ros) return 'Rain-on-snow / mix';
+      if (snowIn >= 10.0) return 'Heavy snow';
+      if (snowIn >= 4.0) return 'Moderate snow';
+      if (snowIn >= 0.5) return 'Light snow';
+      if (rainIn >= 0.1) return 'Rain / wet mix';
+      const mapping = {
+        0: 'Clear',
+        1: 'Mostly sunny',
+        2: 'Partly cloudy',
+        3: 'Overcast',
+        45: 'Foggy',
+        48: 'Freezing fog',
+        51: 'Light drizzle',
+        53: 'Drizzle',
+        61: 'Light rain',
+        63: 'Rain',
+        65: 'Heavy rain',
+        71: 'Light snow',
+        73: 'Snow',
+        75: 'Heavy snow',
+        77: 'Snow grains',
+        85: 'Snow showers',
+        86: 'Heavy snow showers'
+      };
+      return mapping[Number(code)] || 'Variable clouds';
+    }
+
+    function formatDayLabel(dateStr) {
+      const dt = new Date(`${dateStr}T12:00:00Z`);
+      const wday = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' }).format(dt);
+      const parts = dateStr.split('-').map(Number);
+      return `${wday} ${parts[1]}/${parts[2]}`;
+    }
+
+    function parseOpenMeteoLive(data, existingSnowpack = true, nowDate = new Date()) {
+      const daily = data && data.daily;
+      const hourly = data && data.hourly;
+      if (!daily || !Array.isArray(daily.time) || !hourly || !Array.isArray(hourly.time)) {
+        return null;
+      }
+      const freezeUnit = String((data.hourly_units && data.hourly_units.freezing_level_height) || 'm');
+      const hTimes = hourly.time;
+      const hPrecip = hourly.precipitation || [];
+      const hRain = hourly.rain || [];
+      const hFreeze = hourly.freezing_level_height || [];
+      const hTempF = hourly.temperature_2m || [];
+      const hSw = hourly.shortwave_radiation || [];
+
+      const hourlyByDate = {};
+      const allHourly = [];
+      for (let i = 0; i < hTimes.length; i++) {
+        const tStr = String(hTimes[i] || '');
+        const dateStr = tStr.slice(0, 10);
+        const hour = Number(tStr.slice(11, 13));
+        const timeKey = tStr.slice(0, 13);
+        const pIn = Number(hPrecip[i] || 0);
+        const rIn = Number(hRain[i] || 0);
+        const fRaw = hFreeze[i];
+        const tF = (i < hTempF.length && hTempF[i] !== null && hTempF[i] !== undefined) ? Number(hTempF[i]) : null;
+        const swVal = i < hSw.length ? Number(hSw[i] || 0) : 0;
+        const rec = {
+          timeKey,
+          date: dateStr,
+          hour,
+          precip: pIn,
+          rain: rIn,
+          snowSwe: Math.max(0, pIn - rIn),
+          freezeFt: fRaw !== null && fRaw !== undefined ? toFeet(fRaw, freezeUnit) : null,
+          tempF: tF,
+          sw: swVal
+        };
+        if (!hourlyByDate[dateStr]) hourlyByDate[dateStr] = [];
+        hourlyByDate[dateStr].push(rec);
+        allHourly.push(rec);
+      }
+
+      const { todayStr, hour: currentHour } = getPacificNowParts(nowDate);
+      const dTimes = daily.time;
+      const dMax = daily.temperature_2m_max || [];
+      const dMin = daily.temperature_2m_min || [];
+      const dPrecip = daily.precipitation_sum || [];
+      const dRain = daily.rain_sum || [];
+      const dCodes = daily.weather_code || [];
+
+      const forecastDays = [];
+      for (let i = 0; i < dTimes.length; i++) {
+        const dateStr = String(dTimes[i]);
+        if (dateStr < todayStr) continue;
+        if (forecastDays.length >= 11) break;
+
+        const hiF = Math.round(Number(dMax[i] ?? 32));
+        const loF = Math.round(Number(dMin[i] ?? 20));
+        const wcode = dCodes[i];
+        const dayHours = hourlyByDate[dateStr] || [];
+
+        let targetHours;
+        let precipSum;
+        let rainSum;
+        if (dateStr === todayStr) {
+          targetHours = dayHours.filter(h => h.hour >= currentHour);
+          precipSum = targetHours.reduce((s, h) => s + h.precip, 0);
+          rainSum = targetHours.reduce((s, h) => s + h.rain, 0);
+        } else {
+          targetHours = dayHours;
+          precipSum = Number(dPrecip[i] || 0);
+          rainSum = Number(dRain[i] || 0);
+        }
+        const activeHours = targetHours.filter(h => h.precip > 0.005);
+
+        const snowSweIn = Math.max(0, precipSum - rainSum);
+        const slr = chooseSlr(hiF, rainSum);
+        const snowIn = Number((snowSweIn * slr).toFixed(2));
+        const rainIn = Number(rainSum.toFixed(2));
+        const meltSwePitched = computeDayMeltSwe(targetHours, hiF, loF, snowSweIn, rainSum, 'pitched');
+        const meltSweFlat = computeDayMeltSwe(targetHours, hiF, loF, snowSweIn, rainSum, 'flat');
+
+        let snowLevel = 'Dry';
+        if (activeHours.length > 0) {
+          const fLevels = activeHours
+            .filter(h => h.freezeFt !== null)
+            .map(h => Math.max(0, Math.round((h.freezeFt - 1000) / 100) * 100));
+          if (fLevels.length > 0) {
+            const mn = Math.min(...fLevels);
+            const mx = Math.max(...fLevels);
+            snowLevel = (mx - mn < 300) ? `~${mn.toLocaleString()} ft` : `${mn.toLocaleString()}–${mx.toLocaleString()}`;
+          } else {
+            snowLevel = '~6,000 ft';
+          }
+        }
+
+        const ros = (rainIn >= 0.05) && (snowIn > 0 || existingSnowpack || forecastDays.length > 0);
+        let cond = wmoConditionLabel(wcode, snowIn, rainIn, ros);
+        if (dateStr === todayStr && currentHour > 0) {
+          cond = (snowIn > 0 || rainIn > 0) ? `${cond} (rem. day)` : 'Dry (rem. day)';
+        }
+
+        forecastDays.push({
+          date: dateStr,
+          label: formatDayLabel(dateStr),
+          hi: hiF,
+          lo: loF,
+          snow: snowIn,
+          rain: rainIn,
+          slr,
+          meltSwePitched,
+          meltSweFlat,
+          snowLevel,
+          cond,
+          ros
+        });
+      }
+
+      return forecastDays.length > 0 ? { forecastDays, allHourly } : null;
+    }
+
+    function dateToPacificHourKey(date) {
+      if (!date || Number.isNaN(date.getTime())) return null;
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Los_Angeles',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        hour12: false
+      });
+      const parts = {};
+      for (const p of fmt.formatToParts(date)) {
+        if (p.type !== 'literal') parts[p.type] = p.value;
+      }
+      const hh = parts.hour === '24' ? '00' : parts.hour;
+      return `${parts.year}-${parts.month}-${parts.day}T${hh}`;
+    }
+
+    function parseNohrscObsUtcToDate(obsTsUtc) {
+      if (!obsTsUtc) return null;
+      const m = String(obsTsUtc).trim().match(/^(\d{4}-\d{2}-\d{2})\s+(\d{2})(?::(\d{2}))?(?::(\d{2}))?$/);
+      if (!m) return null;
+      const iso = `${m[1]}T${m[2]}:${m[3] || '00'}:${m[4] || '00'}Z`;
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function formatShortPacificLabel(date) {
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Los_Angeles',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        hour12: true,
+        timeZoneName: 'short'
+      });
+      const parts = {};
+      for (const p of fmt.formatToParts(date)) {
+        if (p.type !== 'literal') parts[p.type] = p.value;
+      }
+      return `${parts.month} ${parts.day} ${parts.hour} ${parts.dayPeriod} ${parts.timeZoneName}`;
+    }
+
+    function formatShortPacificHour(date) {
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Los_Angeles',
+        hour: 'numeric',
+        hour12: true,
+        timeZoneName: 'short'
+      });
+      const parts = {};
+      for (const p of fmt.formatToParts(date)) {
+        if (p.type !== 'literal') parts[p.type] = p.value;
+      }
+      return `${parts.hour} ${parts.dayPeriod} ${parts.timeZoneName}`;
+    }
+
+    function accumulateHourlySwe(startSweFlat, hourlyRecs) {
+      let solidSwe = Math.max(0, Number(startSweFlat || 0));
+      let liquidSwe = 0;
+      const rainRet = 0.80;
+      const spongeCap = 0.45;
+      const sorted = [...hourlyRecs].sort((a, b) => a.timeKey.localeCompare(b.timeKey));
+
+      for (const h of sorted) {
+        const snowSwe = Math.max(0, Number(h.snowSwe || 0));
+        const rainIn = Math.max(0, Number(h.rain || 0));
+        solidSwe += snowSwe;
+
+        const rawRainSwe = rainIn * rainRet;
+        const headroom = Math.max(0, solidSwe * spongeCap - liquidSwe);
+        const rainSwe = Math.min(rawRainSwe, headroom);
+        liquidSwe += rainSwe;
+
+        const tF = h.tempF;
+        const swVal = Number(h.sw || 0);
+        let meltH = 0;
+        let rainMeltH = 0;
+        if (tF !== null && tF !== undefined && !Number.isNaN(tF)) {
+          if (tF > 32.0) {
+            meltH += 0.04 * (tF - 32.0) / 24.0;
+            if (rainIn > 0) rainMeltH = RAIN_MELT_COEFF * rainIn * (tF - 32.0);
+          }
+          if (swVal > 80.0 && tF > 24.0) {
+            meltH += 0.000018 * swVal * Math.min(1.0, Math.max(0.0, (tF - 24.0) / 8.0));
+          }
+          if (rainIn >= 0.02 || snowSwe >= 0.05) {
+            meltH *= 0.35;
+          }
+        }
+        const totalMeltH = meltH + rainMeltH;
+        const pre = solidSwe + liquidSwe;
+        const actMelt = Math.min(pre, totalMeltH);
+        const solidMelt = Math.min(solidSwe, actMelt);
+        solidSwe -= solidMelt;
+        liquidSwe = Math.max(0, liquidSwe - (actMelt - solidMelt));
+        liquidSwe = Math.min(liquidSwe, solidSwe * spongeCap);
+
+        if (tF !== null && tF !== undefined && !Number.isNaN(tF)) {
+          if (tF <= 26.0) {
+            solidSwe += liquidSwe;
+            liquidSwe = 0;
+          } else if (tF <= 30.0) {
+            const refrozen = liquidSwe * 0.25;
+            solidSwe += refrozen;
+            liquidSwe -= refrozen;
+          }
+        }
+      }
+      return Math.max(0, solidSwe + liquidSwe);
+    }
+
+    function computeLiveBaseSwe(appData, allHourly, nowDate) {
+      const currentHourKey = dateToPacificHourKey(nowDate);
+      const resetInfo = appData.reset_info || {};
+      if (resetInfo.last_reset_at) {
+        const resetDate = new Date(resetInfo.last_reset_at);
+        if (!Number.isNaN(resetDate.getTime())) {
+          const ageHours = (nowDate.getTime() - resetDate.getTime()) / 3600000;
+          if (ageHours >= 0 && ageHours <= 72) {
+            const resetKey = dateToPacificHourKey(resetDate);
+            const resetLoadPsf = Number(resetInfo.reset_load_psf || 0);
+            const startSwe = resetLoadPsf / PSF_PER_IN_WATER;
+            const postHours = allHourly.filter(h => h.timeKey > resetKey && h.timeKey < currentHourKey);
+            const bridged = accumulateHourlySwe(startSwe, postHours);
+            const delta = bridged - startSwe;
+            const sign = delta >= 0 ? '+' : '';
+            const note = `Baseline reset to ${resetLoadPsf.toFixed(1)} psf after roof clearing; accumulating post-clearing Open-Meteo hourly precip/melt (${sign}${delta.toFixed(2)}" SWE).`;
+            return {
+              baseSweFlat: Number(bridged.toFixed(3)),
+              baseSourceNote: note
+            };
+          }
+        }
+        return null;
+      }
+
+      const flfc1Swe = Number(appData.flfc1_obs_swe);
+      const obsDate = parseNohrscObsUtcToDate(appData.flfc1_obs_utc);
+      if (Number.isNaN(flfc1Swe) || !obsDate || !currentHourKey) return null;
+      const lagHours = (nowDate.getTime() - obsDate.getTime()) / 3600000;
+      if (lagHours <= 0 || lagHours > 48) return null;
+
+      const obsKey = dateToPacificHourKey(obsDate);
+      const bridgeHours = allHourly.filter(h => h.timeKey > obsKey && h.timeKey < currentHourKey);
+      const bridgedSwe = accumulateHourlySwe(flfc1Swe, bridgeHours);
+      const delta = bridgedSwe - flfc1Swe;
+      const sign = delta >= 0 ? '+' : '';
+      const obsLabel = formatShortPacificLabel(obsDate);
+      const nowLabel = formatShortPacificHour(nowDate);
+      return {
+        baseSweFlat: Number(bridgedSwe.toFixed(3)),
+        baseSourceNote: `FLFC1 sensor ${flfc1Swe.toFixed(2)}" SWE (${obsLabel}) bridged with Open-Meteo hourly precip/melt through ${nowLabel} (${sign}${delta.toFixed(2)}" SWE) = ${bridgedSwe.toFixed(2)}" flat (${(bridgedSwe * PSF_PER_IN_WATER).toFixed(1)} psf flat / ${(bridgedSwe * 0.90 * PSF_PER_IN_WATER).toFixed(1)} psf pitched).`
+      };
+    }
+
+    function formatAlertWindow(onset, ends) {
+      if (!onset && !ends) return 'Active';
+      try {
+        const fmt = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/Los_Angeles',
+          weekday: 'short',
+          hour: 'numeric',
+          hour12: true
+        });
+        const fmtOne = (iso) => {
+          if (!iso) return '';
+          const d = new Date(iso);
+          if (Number.isNaN(d.getTime())) return '';
+          const parts = {};
+          for (const p of fmt.formatToParts(d)) {
+            if (p.type !== 'literal') parts[p.type] = p.value;
+          }
+          return `${parts.weekday} ${parts.hour} ${parts.dayPeriod}`;
+        };
+        const oStr = fmtOne(onset);
+        const eStr = fmtOne(ends);
+        if (oStr && eStr) return `${oStr} – ${eStr}`;
+        return oStr || eStr || 'Active';
+      } catch {
+        return 'Active';
+      }
+    }
+
+    function parseNwsAlertsLive(data) {
+      const features = Array.isArray(data && data.features) ? data.features : [];
+      const alerts = features.map(f => {
+        const props = (f && f.properties) || {};
+        const event = String(props.event || 'Weather Alert').trim();
+        const headline = String(props.headline || event).trim();
+        const onset = props.onset || props.effective || null;
+        const ends = props.ends || props.expires || null;
+        const desc = String(props.description || '').trim();
+        const firstPara = (desc.split('\n\n')[0] || '')
+          .split(/\r?\n/)
+          .map(s => s.trim())
+          .filter(Boolean)
+          .join(' ');
+        const summary = firstPara.length > 260 ? `${firstPara.slice(0, 260)}…` : firstPara;
+        return {
+          event,
+          headline,
+          onset,
+          ends,
+          window: formatAlertWindow(onset, ends),
+          summary
+        };
+      });
+
+      let weatherWatch;
+      if (alerts.length > 0) {
+        const top = alerts[0];
+        const combinedSummary = alerts.length > 1
+          ? `${top.summary} Also active: ${alerts.slice(1, 3).map(a => a.event).join(', ')}.`
+          : (top.summary || top.headline);
+        weatherWatch = {
+          active: true,
+          title: top.event,
+          badge: top.window,
+          summary: combinedSummary
+        };
+      } else {
+        weatherWatch = {
+          active: false,
+          title: 'NWS Alerts',
+          badge: 'None Active',
+          summary: 'No active NWS Reno winter storm watches, warnings, or advisories for Meyers (~6,300 ft).'
+        };
+      }
+      return { alerts, weatherWatch };
+    }
+
+    async function loadSnapshotData() {
+      const res = await fetch(`./data.json?v=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (json && Array.isArray(json.forecast_days) && json.forecast_days.length > 0) {
+        APP_DATA = json;
+        usingFallbackData = false;
+        dataSourceMode = 'snapshot';
+        snapshotUpdatedDisplay = json.updated_display || json.updated_at || '';
+        if (json.property && json.property.default_footprint_sqft) {
+          roofFootprint = Number(json.property.default_footprint_sqft);
+          document.getElementById('footprintSlider').value = String(roofFootprint);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    async function refreshLiveForecast(reloadSnapshot = false) {
+      if (isRefreshingLive) return;
+      isRefreshingLive = true;
+
+      const btn = document.getElementById('btnRefreshLive');
+      const label = document.getElementById('refreshLabel');
+      const icon = document.getElementById('refreshIcon');
+      if (btn) btn.disabled = true;
+      if (label) label.textContent = 'Refreshing…';
+      if (icon) icon.classList.add('animate-spin', 'inline-block');
+
+      try {
+        if (reloadSnapshot) {
+          try {
+            await Promise.allSettled([loadSnapshotData(), loadHistoryData()]);
+            renderStations();
+          } catch (err) {
+            console.warn('Snapshot reload skipped:', err);
+          }
+        }
+
+        const [omRes, nwsRes] = await Promise.allSettled([
+          fetch(OPEN_METEO_LIVE_URL, { cache: 'no-store' }).then(r => {
+            if (!r.ok) throw new Error(`Open-Meteo HTTP ${r.status}`);
+            return r.json();
+          }),
+          fetch(NWS_ALERTS_LIVE_URL, {
+            cache: 'no-store',
+            headers: { Accept: 'application/geo+json' }
+          }).then(r => {
+            if (!r.ok) throw new Error(`NWS HTTP ${r.status}`);
+            return r.json();
+          })
+        ]);
+
+        const now = new Date();
+        let updatedAny = false;
+
+        if (omRes.status === 'fulfilled') {
+          const existingSnowpack = Number(APP_DATA.base_swe_flat || 0) > 0.05;
+          const parsed = parseOpenMeteoLive(omRes.value, existingSnowpack, now);
+          if (parsed && parsed.forecastDays) {
+            const bridged = computeLiveBaseSwe(APP_DATA, parsed.allHourly, now);
+            APP_DATA = {
+              ...APP_DATA,
+              ...(bridged ? { base_swe_flat: bridged.baseSweFlat, base_source_note: bridged.baseSourceNote } : {}),
+              forecast_days: parsed.forecastDays,
+              updated_at: now.toISOString(),
+              updated_display: formatPacificDisplay(now)
+            };
+            LIVE_HISTORY_ENTRY = buildLiveHistoryEntry(APP_DATA, now);
+            usingFallbackData = false;
+            dataSourceMode = 'live';
+            updatedAny = true;
+          }
+        } else {
+          console.warn('Live Open-Meteo fetch failed, keeping snapshot:', omRes.reason);
+        }
+
+        if (nwsRes.status === 'fulfilled') {
+          const { alerts, weatherWatch } = parseNwsAlertsLive(nwsRes.value);
+          APP_DATA = {
+            ...APP_DATA,
+            alerts,
+            weather_watch: weatherWatch
+          };
+          updatedAny = true;
+        } else {
+          console.warn('Live NWS alerts fetch failed, keeping snapshot:', nwsRes.reason);
+        }
+
+        if (updatedAny || reloadSnapshot) {
+          renderMeta();
+          updateDashboard();
+          renderPeakTrendPill();
+          renderHistoryView(reloadSnapshot);
+        }
+      } finally {
+        isRefreshingLive = false;
+        if (btn) btn.disabled = false;
+        if (label) label.textContent = 'Refresh';
+        if (icon) icon.classList.remove('animate-spin', 'inline-block');
+      }
+    }
+
+    function renderUpdatedTimestamp() {
+      const displayText = APP_DATA.updated_display || APP_DATA.updated_at || "Unknown";
+      const { text, ageMs } = formatRelativeAge(APP_DATA.updated_at);
+      document.getElementById('updatedTimestamp').textContent = displayText;
+      document.getElementById('updatedRelative').textContent = usingFallbackData ? '(offline fallback)' : text;
+
+      const sourceTag = document.getElementById('forecastSourceTag');
+      if (sourceTag) {
+        if (dataSourceMode === 'live') {
+          sourceTag.textContent = 'Live';
+          sourceTag.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold uppercase tracking-wide';
+        } else if (dataSourceMode === 'snapshot') {
+          sourceTag.textContent = 'Snapshot';
+          sourceTag.className = 'px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[10px] font-bold uppercase tracking-wide';
+        } else {
+          sourceTag.textContent = 'Fallback';
+          sourceTag.className = 'px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[10px] font-bold uppercase tracking-wide';
+        }
+      }
+
+      const dot = document.getElementById('forecastFreshDot');
+      let dotColor = 'bg-rose-400';
+      if (usingFallbackData) {
+        dotColor = 'bg-amber-400';
+      } else if (ageMs !== null && ageMs < 2 * 3600 * 1000) {
+        dotColor = 'bg-emerald-400';
+      } else if (ageMs !== null && ageMs < 6 * 3600 * 1000) {
+        dotColor = 'bg-amber-400';
+      }
+      dot.className = `w-2 h-2 rounded-full ${dotColor} shrink-0`;
+
+      const badge = document.getElementById('forecastUpdatedBadge');
+      if (dataSourceMode === 'live') {
+        const snapNote = snapshotUpdatedDisplay ? ` · Sensor baseline (data.json): ${snapshotUpdatedDisplay}` : '';
+        badge.title = `Live Open-Meteo & NWS Reno forecast fetched at ${displayText}${snapNote}`;
+      } else {
+        const isoNote = APP_DATA.updated_at ? `Snapshot: ${APP_DATA.updated_at} · ` : '';
+        badge.title = `${isoNote}Scheduled GitHub Actions refresh & daily 8 AM Pacific email`;
+      }
+    }
+
+    function renderMeta() {
+      const p = APP_DATA.property || {};
+      const titleText = p.title || "Meyers / South Lake Tahoe Home";
+      document.title = `${titleText} — Roof Snow Load Dashboard`;
+      document.getElementById('propertyTitle').textContent = `${titleText} — Roof Snow Load Projection`;
+      document.getElementById('propertySubtitle').textContent = p.subtitle || "";
+      document.getElementById('elevChip').textContent = p.elevation_label || "Meyers · ~6,300 ft";
+      document.getElementById('countyChip').textContent = p.county_label || "El Dorado County, CA";
+      renderUpdatedTimestamp();
+
+      const photo = APP_DATA.photo_baseline || {};
+      const headerChip = document.getElementById('headerPhotoChip');
+      if (photo.header_chip) {
+        headerChip.textContent = photo.header_chip;
+        headerChip.classList.remove('hidden');
+      } else {
+        headerChip.classList.add('hidden');
+      }
+
+      // Reset notice pill
+      const resetEl = document.getElementById('resetNotice');
+      const ri = APP_DATA.reset_info || {};
+      if (ri.last_reset_at && ri.note) {
+        resetEl.innerHTML = `<span><strong>Snow-Removal Reset Active:</strong> ${escapeHtml(ri.note)}</span><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-200/80 text-indigo-900 whitespace-nowrap">Reset Active</span>`;
+        resetEl.classList.remove('hidden');
+      } else {
+        resetEl.classList.add('hidden');
+      }
+
+      // Watch card
+      const watch = APP_DATA.weather_watch || {};
+      const watchCard = document.getElementById('watchCard');
+      const watchTitle = document.getElementById('watchTitle');
+      const watchBadge = document.getElementById('watchBadge');
+      const watchSummary = document.getElementById('watchSummary');
+      watchTitle.textContent = watch.title || "Weather Alerts";
+      watchBadge.textContent = watch.badge || (watch.active ? "Active" : "None Active");
+      watchSummary.textContent = watch.summary || "No active NWS winter weather alerts for Meyers / South Lake Tahoe.";
+      if (watch.active) {
+        watchCard.className = "rounded-xl border border-sky-200 bg-sky-50/80 px-4 py-3";
+        watchTitle.className = "text-xs font-bold uppercase tracking-wide text-sky-900";
+        watchBadge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-200/80 text-sky-900 whitespace-nowrap";
+        watchSummary.className = "text-xs text-sky-950 leading-relaxed";
+      } else {
+        watchCard.className = "rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm";
+        watchTitle.className = "text-xs font-bold uppercase tracking-wide text-slate-700";
+        watchBadge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap";
+        watchSummary.className = "text-xs text-slate-600 leading-relaxed";
+      }
+
+      // Ice-dam card
+      const ice = APP_DATA.ice_dam_watch || {};
+      document.getElementById('iceBadge').textContent = ice.badge || "Watch";
+      document.getElementById('iceSummary').textContent = ice.summary || "Monitor eaves for icicle growth after freeze-thaw or rain-on-snow cycles.";
+
+      // Design params
+      const { designPg, designPf } = getParams();
+      document.getElementById('designPfVal').textContent = Math.round(designPf);
+      document.getElementById('designPgVal').textContent = `${Math.round(designPg)} psf`;
+
+      // Precip totals
+      const days = Array.isArray(APP_DATA.forecast_days) ? APP_DATA.forecast_days : [];
+      const totalSnow = days.reduce((s, d) => s + Number(d.snow || 0), 0);
+      const totalRain = days.reduce((s, d) => s + Number(d.rain || 0), 0);
+      const rosCount = days.filter(d => d.ros).length;
+      const peakRainDay = days.reduce((best, d) => Number(d.rain || 0) > Number(best?.rain || 0) ? d : best, null);
+
+      document.getElementById('rosDaysBadge').textContent = `${rosCount} ROS ${rosCount === 1 ? 'Day' : 'Days'}`;
+      document.getElementById('totalSnowVal').textContent = `${totalSnow.toFixed(1)}"`;
+      if (peakRainDay && Number(peakRainDay.rain || 0) > 0) {
+        document.getElementById('totalRainSub').innerHTML = `+ <strong>${totalRain.toFixed(2)}"</strong> liquid rain (peak ${Number(peakRainDay.rain).toFixed(2)}" ${escapeHtml(peakRainDay.label)})`;
+      } else {
+        document.getElementById('totalRainSub').innerHTML = `+ <strong>${totalRain.toFixed(2)}"</strong> liquid rain`;
+      }
+
+      // Date range labels
+      if (days.length > 0) {
+        const firstLabel = days[0].label.replace(/^[A-Za-z]+\s+/, '');
+        const lastLabel = days[days.length - 1].label.replace(/^[A-Za-z]+\s+/, '');
+        const firstMonthDate = formatShortDate(days[0].date) || firstLabel;
+        const lastMonthDate = formatShortDate(days[days.length - 1].date) || lastLabel;
+        document.getElementById('currentDateLabel').textContent = `Current Load (${firstMonthDate})`;
+        document.getElementById('tableDateRange').textContent = `${firstMonthDate} – ${lastMonthDate}`;
+      }
+
+      // Photo baseline bullets
+      document.getElementById('photoBadge').textContent = photo.badge || "Baseline";
+      const bulletsEl = document.getElementById('photoBullets');
+      const bullets = Array.isArray(photo.bullets) ? photo.bullets : [];
+      bulletsEl.innerHTML = bullets.map(b =>
+        `<li><strong>${escapeHtml(b.label)}</strong> ${escapeHtml(b.text)}</li>`
+      ).join('');
+
+      // Stations header & note
+      document.getElementById('stationsHeader').textContent = APP_DATA.stations_header || "Nearby Observed SWE Stations (NOHRSC)";
+      document.getElementById('stationsNote').textContent = APP_DATA.stations_updated_note || "";
+
+      // Base source note
+      document.getElementById('baseSourceNote').textContent = APP_DATA.base_source_note || "";
+    }
+
+    function formatShortDate(isoDate) {
+      if (!isoDate || typeof isoDate !== 'string') return '';
+      const parts = isoDate.split('-').map(Number);
+      if (parts.length !== 3) return '';
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const m = months[parts[1] - 1];
+      return m ? `${m} ${parts[2]}` : '';
+    }
+
+    function renderStations() {
+      const container = document.getElementById('stationList');
+      const stations = Array.isArray(APP_DATA.stations) ? APP_DATA.stations : [];
+      if (stations.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-500">No station readings available.</p>';
+        return;
+      }
+      const maxSwe = Math.max(0.1, ...stations.map(s => Number(s.swe || 0)));
+      container.innerHTML = stations.map(s => {
+        const swe = Number(s.swe || 0);
+        const psf = (swe * PSF_PER_IN_WATER).toFixed(1);
+        const pct = Math.max(8, (swe / maxSwe) * 100);
+        const bg = s.highlight ? "bg-sky-50 border-sky-200" : "bg-slate-50 border-slate-200";
+        const barColor = s.highlight ? "bg-sky-600" : "bg-slate-500";
+        return `
+          <div class="rounded-xl border ${bg} p-3">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-bold text-slate-900">${escapeHtml(s.name)}</span>
+                <span class="text-slate-500 ml-1">(${escapeHtml(s.id)} · ${escapeHtml(s.elev)})</span>
+              </div>
+              <div class="font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                ${swe.toFixed(2)}" SWE <span class="text-slate-500 font-medium">(${psf} psf)</span>
+              </div>
+            </div>
+            <div class="mt-2 h-1.5 w-full bg-slate-200/80 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full" style="width:${pct}%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(s.note)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateDashboard() {
+      const series = computeSeries(scenario);
+      if (series.length === 0) return;
+
+      const nowInfo = computeCurrentNow(scenario);
+      const eod = series[0];
+      const peak = series.reduce((a, b) => b.cumPsf > a.cumPsf ? b : a, series[0]);
+      const isFlat = scenario === 'flat';
+      const { designPf, monitorThreshold, clearThreshold } = getParams();
+
+      // Dynamic spike / ROS callout (no hardcoded index)
+      const rosDays = series.filter(d => d.ros);
+      const topRosDay = rosDays.length > 0
+        ? rosDays.reduce((a, b) => b.addedPsf > a.addedPsf ? b : a, rosDays[0])
+        : null;
+      const topSpikeDay = series.slice(1).reduce((a, b) => (!a || b.addedPsf > a.addedPsf) ? b : a, null);
+      const spikeCallout = topRosDay
+        ? `biggest rain-on-snow spike on <strong>${escapeHtml(topRosDay.label)} (+${topRosDay.addedPsf.toFixed(1)} psf ROS)</strong>`
+        : (topSpikeDay && topSpikeDay.addedPsf > 0
+            ? `largest single-day gain on <strong>${escapeHtml(topSpikeDay.label)} (+${topSpikeDay.addedPsf.toFixed(1)} psf)</strong>`
+            : `minimal new precipitation expected`);
+
+      // Scenario & melt toggle buttons
+      document.getElementById('btnPitched').className = (!isFlat ? 'scenario-btn-active' : 'scenario-btn-inactive') +
+        ' px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap';
+      document.getElementById('btnFlat').className = (isFlat ? 'scenario-btn-active' : 'scenario-btn-inactive') +
+        ' px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap';
+      document.getElementById('btnMeltOn').className = (includeMelt ? 'scenario-btn-active' : 'scenario-btn-inactive') +
+        ' px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap';
+      document.getElementById('btnMeltOff').className = (!includeMelt ? 'scenario-btn-active' : 'scenario-btn-inactive') +
+        ' px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap';
+
+      // Alert Banner
+      const banner = document.getElementById('alertBanner');
+      const meltSuffix = includeMelt ? ' · melt-adjusted' : ' · no-melt upper bound';
+      const scenTitle = (isFlat ? 'Flat / Ground Baseline 1.00 / 0.80' : 'Photo-Refined Pitched Roof 0.90 / 0.75') + meltSuffix;
+      if (peak.cumPsf >= clearThreshold) {
+        banner.className = "rounded-xl border border-rose-300 bg-rose-50 text-rose-950 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm";
+        banner.innerHTML = `
+          <div><strong>Urgent Clear Roof Notice (${scenTitle}):</strong> Currently <strong>${nowInfo.nowPsf.toFixed(1)} psf</strong>, with ${spikeCallout}, crossing the <strong>${Math.round(clearThreshold)} psf Clear Roof threshold</strong> by <strong>${escapeHtml(peak.label)} (${peak.cumPsf.toFixed(1)} psf)</strong>.</div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-rose-200/80 text-rose-900 whitespace-nowrap self-start sm:self-center">Peak ${peak.pctPf.toFixed(1)}% of P<sub>f</sub></span>
+        `;
+      } else if (peak.cumPsf >= monitorThreshold) {
+        banner.className = "rounded-xl border border-amber-300 bg-amber-50 text-amber-950 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm";
+        banner.innerHTML = `
+          <div><strong>Action Notice (${scenTitle}):</strong> Currently <strong>${nowInfo.nowPsf.toFixed(1)} psf</strong>, with ${spikeCallout}, crossing the <strong>${Math.round(monitorThreshold)} psf Monitor threshold</strong> by <strong>${escapeHtml(peak.label)} (${peak.cumPsf.toFixed(1)} psf)</strong>.</div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-200/70 text-amber-900 whitespace-nowrap self-start sm:self-center">Peak ${peak.pctPf.toFixed(1)}% of P<sub>f</sub></span>
+        `;
+      } else {
+        banner.className = "rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-950 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm";
+        banner.innerHTML = `
+          <div><strong>Outlook (${scenTitle}):</strong> Safe today (<strong>${nowInfo.nowPsf.toFixed(1)} psf</strong>) and projected below the ${Math.round(monitorThreshold)} psf Monitor line (peak <strong>${peak.cumPsf.toFixed(1)} psf</strong> on <strong>${escapeHtml(peak.label)}</strong>, <strong>${peak.pctPf.toFixed(1)}%</strong> of est. P<sub>f</sub>). Watch ${spikeCallout} and eave icicles closely.</div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-200/70 text-emerald-900 whitespace-nowrap self-start sm:self-center">Below Monitor Limit</span>
+        `;
+      }
+
+      // KPI: Current (right-now bridged load, before remaining forecast/melt for today)
+      const currStatus = nowInfo.nowStatus;
+      document.getElementById('currentPsf').textContent = nowInfo.nowPsf.toFixed(1);
+      document.getElementById('currentStatusBadge').textContent = currStatus.label;
+      document.getElementById('currentStatusBadge').className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${currStatus.badgeCls}`;
+      document.getElementById('currentSub').textContent = `${nowInfo.nowPctPf.toFixed(1)}% of ${Math.round(designPf)} psf est. Pf · ~${nowInfo.nowLbs.toLocaleString()} lbs total`;
+      const currBar = document.getElementById('currentBar');
+      currBar.className = `h-full rounded-full transition-all duration-300 ${currStatus.barCls}`;
+      currBar.style.width = `${Math.min(100, nowInfo.nowPctPf)}%`;
+
+      const eodNoteEl = document.getElementById('currentEodNote');
+      if (eodNoteEl) {
+        if (eod.addedPsf >= 0.05 && eod.meltPsf >= 0.05) {
+          eodNoteEl.textContent = `End of today: ${eod.cumPsf.toFixed(1)} psf (+${eod.addedPsf.toFixed(1)} storm, -${eod.meltPsf.toFixed(1)} melt)`;
+        } else if (eod.addedPsf >= 0.05) {
+          eodNoteEl.textContent = `End of today: ${eod.cumPsf.toFixed(1)} psf (+${eod.addedPsf.toFixed(1)} rem. storm)`;
+        } else if (eod.meltPsf >= 0.05) {
+          eodNoteEl.textContent = `End of today: ${eod.cumPsf.toFixed(1)} psf (-${eod.meltPsf.toFixed(1)} est. melt)`;
+        } else {
+          eodNoteEl.textContent = `End of today: ${eod.cumPsf.toFixed(1)} psf (steady)`;
+        }
+      }
+
+      // KPI: Peak
+      const peakStatus = getStatusInfo(peak.cumPsf);
+      document.getElementById('peakPsf').textContent = peak.cumPsf.toFixed(1);
+      document.getElementById('peakStatusBadge').textContent = peakStatus.label;
+      document.getElementById('peakStatusBadge').className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${peakStatus.badgeCls}`;
+      document.getElementById('peakSub').textContent = `${peak.label} · ${peak.pctPf.toFixed(1)}% of ${Math.round(designPf)} psf Pf · ~${peak.totalLbs.toLocaleString()} lbs`;
+      const peakBar = document.getElementById('peakBar');
+      peakBar.className = `h-full rounded-full transition-all duration-300 ${peakStatus.barCls}`;
+      peakBar.style.width = `${Math.min(100, peak.pctPf)}%`;
+
+      // Added & melt load totals + labels
+      const totalAdded = series.reduce((s, d) => s + d.addedPsf, 0);
+      const totalMelt = series.reduce((s, d) => s + d.meltPsf, 0);
+      document.getElementById('addedLoadTotal').textContent = `+${totalAdded.toFixed(1)}`;
+      const meltWrap = document.getElementById('meltLoadTotalWrap');
+      if (includeMelt && totalMelt > 0) {
+        document.getElementById('meltLoadTotal').textContent = `-${totalMelt.toFixed(1)}`;
+        meltWrap.classList.remove('hidden');
+      } else {
+        meltWrap.classList.add('hidden');
+      }
+      document.getElementById('footprintValue').textContent = `${roofFootprint.toLocaleString()} sq ft`;
+      const meltChartDesc = includeMelt
+        ? ' Includes conservative hourly temperature + solar + basal melt estimate (dashed line shows no-melt upper bound).'
+        : ' Conservative no-melt upper bound (melt estimate disabled).';
+      document.getElementById('chartSubtitle').textContent = (isFlat
+        ? 'Showing Ground / Flat Roof baseline (1.00 snow SWE + 0.80 rain-on-snow retention).'
+        : 'Showing photo-refined Pitched Roof comp-shingle scenario (0.90 snow + 0.75 rain-on-snow retention; ~4:12–5:12 pitch, zero sliding).') + meltChartDesc;
+      document.getElementById('tableScenarioTag').textContent = (isFlat
+        ? 'Baseline: Ground / Flat Roof (1.00 / 0.80)'
+        : 'Photo-Refined: Pitched Roof (0.90 / 0.75)') + (includeMelt ? ' · Est. Melt ON' : ' · No-Melt');
+
+      // Table
+      const tbody = document.getElementById('forecastTableBody');
+      tbody.innerHTML = series.map(d => {
+        const st = getStatusInfo(d.cumPsf);
+        const rowBg = d.ros ? 'bg-amber-50/60 hover:bg-amber-50' : 'hover:bg-slate-50';
+        const rosTag = d.ros
+          ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-200/80 text-amber-900 ml-1.5">ROS</span>`
+          : '';
+        const meltCell = !includeMelt
+          ? '<span class="text-slate-400">Off</span>'
+          : (d.meltPsf > 0.005
+              ? `<span class="text-teal-700 font-semibold">-${d.meltPsf.toFixed(2)} psf</span>`
+              : '<span class="text-slate-400">0.00 psf</span>');
+        return `
+          <tr class="${rowBg} transition-colors">
+            <td class="px-4 py-2.5 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(d.label)}${rosTag}</td>
+            <td class="px-3 py-2.5 text-slate-700 tabular-nums whitespace-nowrap">${escapeHtml(d.hi)}° / ${escapeHtml(d.lo)}°F</td>
+            <td class="px-3 py-2.5 text-slate-600 whitespace-nowrap">${escapeHtml(d.snowLevel)}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums text-sky-800 font-medium">${d.snow.toFixed(2)}"</td>
+            <td class="px-3 py-2.5 text-right tabular-nums ${d.rain > 0 ? 'text-amber-700 font-bold' : 'text-slate-400'}">${d.rain.toFixed(2)}"</td>
+            <td class="px-3 py-2.5 text-right tabular-nums font-medium text-slate-700">+${d.addedPsf.toFixed(2)} psf</td>
+            <td class="px-3 py-2.5 text-right tabular-nums whitespace-nowrap">${meltCell}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums font-bold text-slate-900">${d.cumPsf.toFixed(1)} psf</td>
+            <td class="px-3 py-2.5 text-right tabular-nums text-slate-600">${d.totalLbs.toLocaleString()}</td>
+            <td class="px-4 py-2.5 whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${st.badgeCls} mr-1.5">${st.label}</span>
+              <span class="text-xs text-slate-500">${escapeHtml(d.cond)}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Chart (include no-melt upper bound for comparison when melt is ON)
+      const noMeltSeries = includeMelt ? computeSeries(scenario, false) : null;
+      renderChart(series, noMeltSeries);
+    }
+
+    function renderChart(series, noMeltSeries) {
+      const ctx = document.getElementById('snowLoadChart').getContext('2d');
+      const labels = series.map(d => d.label);
+      const cumData = series.map(d => Number(d.cumPsf.toFixed(1)));
+      const snowData = series.map(d => d.snow);
+      const { designPf, monitorThreshold, clearThreshold } = getParams();
+      const hasMelt = includeMelt && series.some(d => d.meltSwe > 0.0001);
+
+      const monitorLine = series.map(() => monitorThreshold);
+      const clearLine = series.map(() => clearThreshold);
+      const designLine = series.map(() => designPf);
+
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      const datasets = [
+        {
+          type: 'line',
+          label: 'Cumulative Load (psf)',
+          data: cumData,
+          borderColor: scenario === 'flat' ? '#0284c7' : '#059669',
+          backgroundColor: scenario === 'flat' ? 'rgba(2, 132, 199, 0.14)' : 'rgba(5, 150, 105, 0.14)',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.25,
+          pointRadius: series.map(d => d.ros ? 6 : 4),
+          pointBackgroundColor: series.map(d => d.ros ? '#f59e0b' : (scenario === 'flat' ? '#0284c7' : '#059669')),
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2,
+          yAxisID: 'yLoad',
+          order: 1
+        }
+      ];
+
+      if (hasMelt && noMeltSeries) {
+        datasets.push({
+          type: 'line',
+          label: 'No-Melt Upper Bound (psf)',
+          data: noMeltSeries.map(d => Number(d.cumPsf.toFixed(1))),
+          borderColor: '#64748b',
+          borderWidth: 1.75,
+          borderDash: [4, 4],
+          pointRadius: 0,
+          fill: false,
+          tension: 0.25,
+          yAxisID: 'yLoad',
+          order: 1
+        });
+      }
+
+      const monitorLabel = `Monitor (${Math.round(monitorThreshold)} psf)`;
+      const clearLabel = `Clear Roof (${Math.round(clearThreshold)} psf)`;
+      const designLabel = `Est. Design Pf (${Math.round(designPf)} psf)`;
+
+      datasets.push(
+        {
+          type: 'line',
+          label: monitorLabel,
+          data: monitorLine,
+          borderColor: '#f59e0b',
+          borderWidth: 1.5,
+          borderDash: [6, 5],
+          pointRadius: 0,
+          fill: false,
+          yAxisID: 'yLoad',
+          order: 2
+        },
+        {
+          type: 'line',
+          label: clearLabel,
+          data: clearLine,
+          borderColor: '#e11d48',
+          borderWidth: 1.5,
+          borderDash: [6, 5],
+          pointRadius: 0,
+          fill: false,
+          yAxisID: 'yLoad',
+          order: 2
+        },
+        {
+          type: 'line',
+          label: designLabel,
+          data: designLine,
+          borderColor: '#0f172a',
+          borderWidth: 1.5,
+          borderDash: [3, 4],
+          pointRadius: 0,
+          fill: false,
+          yAxisID: 'yLoad',
+          order: 2
+        },
+        {
+          type: 'bar',
+          label: 'Daily Snowfall (in)',
+          data: snowData,
+          backgroundColor: 'rgba(148, 163, 184, 0.45)',
+          borderColor: 'rgba(100, 116, 139, 0.6)',
+          borderWidth: 1,
+          borderRadius: 4,
+          yAxisID: 'ySnow',
+          order: 3
+        },
+        {
+          type: 'bar',
+          label: 'Daily Liquid Rain (in)',
+          data: series.map(d => d.rain),
+          backgroundColor: 'rgba(245, 158, 11, 0.72)',
+          borderColor: '#d97706',
+          borderWidth: 1,
+          borderRadius: 4,
+          barPercentage: 0.48,
+          yAxisID: 'yRain',
+          order: 3
+        }
+      );
+
+      const maxLoadForAxis = Math.max(
+        ...cumData,
+        ...(hasMelt && noMeltSeries ? noMeltSeries.map(d => d.cumPsf) : [0]),
+        designPf
+      );
+
+      chartInstance = new Chart(ctx, {
+        data: {
+          labels,
+          datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 12,
+                font: { size: 11, weight: '500' },
+                filter: item => ![monitorLabel, clearLabel, designLabel].includes(item.text)
+              }
+            },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              titleFont: { size: 13, weight: '700' },
+              bodyFont: { size: 12 },
+              padding: 12,
+              cornerRadius: 10,
+              callbacks: {
+                title: (items) => {
+                  const d = series[items[0].dataIndex];
+                  return `${d.label} — ${d.cond}`;
+                },
+                label: (item) => {
+                  const d = series[item.dataIndex];
+                  if (item.dataset.label === 'Cumulative Load (psf)') {
+                    return ` Cumulative: ${d.cumPsf.toFixed(1)} psf (${d.pctPf.toFixed(1)}% of Pf, ~${d.totalLbs.toLocaleString()} lbs)`;
+                  }
+                  if (item.dataset.label === 'No-Melt Upper Bound (psf)' && noMeltSeries) {
+                    const nm = noMeltSeries[item.dataIndex];
+                    return ` No-Melt Bound: ${nm.cumPsf.toFixed(1)} psf (${nm.pctPf.toFixed(1)}% of Pf)`;
+                  }
+                  if (item.dataset.label === 'Daily Snowfall (in)') {
+                    return ` Snowfall: ${d.snow.toFixed(2)}" (SLR ${d.slr}:1)`;
+                  }
+                  if (item.dataset.label === 'Daily Liquid Rain (in)') {
+                    return ` Liquid Rain: ${d.rain.toFixed(2)}"${d.ros ? ' ⚠ Rain-on-Snow' : ''}`;
+                  }
+                  return null;
+                },
+                afterBody: (items) => {
+                  const d = series[items[0].dataIndex];
+                  const lines = [` Daily Added Load: +${d.addedPsf.toFixed(2)} psf`];
+                  if (d.rainCapped && d.rainRunoffIn > 0.05) {
+                    lines.push(` Rain Runoff: ${d.rainRunoffIn.toFixed(2)}" drained (sponge cap)`);
+                  }
+                  if (includeMelt && d.meltPsf > 0.005) {
+                    lines.push(` Est. Melt: -${d.meltPsf.toFixed(2)} psf`);
+                  }
+                  lines.push(` Temp: ${d.hi}° / ${d.lo}°F  |  Snow Level: ${d.snowLevel}`);
+                  return lines;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11 } }
+            },
+            yLoad: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: true,
+              suggestedMax: Math.max(115, Math.ceil(maxLoadForAxis / 10) * 10 + 10),
+              title: { display: true, text: 'Cumulative Roof Load (psf)', font: { size: 11, weight: '600' } },
+              grid: { color: '#e2e8f0' }
+            },
+            ySnow: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              suggestedMax: 24,
+              title: { display: true, text: 'Daily Snowfall (in)', font: { size: 11, weight: '600' } },
+              grid: { drawOnChartArea: false }
+            },
+            yRain: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              suggestedMax: 3.5,
+              display: false,
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+    }
+
+    function computeHistoryDiffReasonJs(prevEntry, currEntry) {
+      if (!prevEntry) return { reason: 'Initial recorded baseline', tag: 'initial' };
+      if (currEntry.reset_active && !prevEntry.reset_active) {
+        return { reason: 'Snow-removal baseline reset applied', tag: 'reset' };
+      }
+
+      const deltaPeak = Number(currEntry.pitched_peak || 0) - Number(prevEntry.pitched_peak || 0);
+      const prevDays = prevEntry.days || {};
+      const currDays = currEntry.days || {};
+      const drivers = [];
+
+      for (const [dateStr, c] of Object.entries(currDays)) {
+        const label = String(c.label || dateStr);
+        const cSnow = Number(c.snow || 0);
+        const cRain = Number(c.rain || 0);
+        if (!(dateStr in prevDays)) {
+          if (cSnow >= 1.0 || cRain >= 0.25) {
+            const impact = cSnow / 10 + cRain * 0.75;
+            const parts = [];
+            if (cSnow >= 1.0) parts.push(`+${cSnow.toFixed(1)}" snow`);
+            if (cRain >= 0.25) parts.push(`+${cRain.toFixed(2)}" rain`);
+            drivers.push({ impact, text: `New ${label}: ${parts.join(' & ')}` });
+          }
+          continue;
+        }
+        const p = prevDays[dateStr];
+        const dSnow = cSnow - Number(p.snow || 0);
+        const dRain = cRain - Number(p.rain || 0);
+        const impact = Math.abs(dSnow) / 10 + Math.abs(dRain) * 0.75;
+        if (impact >= 0.12) {
+          const parts = [];
+          if (Math.abs(dSnow) >= 0.8) parts.push(`${dSnow >= 0 ? '+' : ''}${dSnow.toFixed(1)}" snow`);
+          if (Math.abs(dRain) >= 0.10) parts.push(`${dRain >= 0 ? '+' : ''}${dRain.toFixed(2)}" rain`);
+          if (parts.length > 0) drivers.push({ impact, text: `${label} ${parts.join(' & ')}` });
+        }
+      }
+
+      const dBase = Number(currEntry.base_swe_flat || 0) - Number(prevEntry.base_swe_flat || 0);
+      if (Math.abs(dBase) >= 0.15) {
+        drivers.push({ impact: Math.abs(dBase) * 0.9, text: `Base SWE ${dBase >= 0 ? '+' : ''}${dBase.toFixed(2)}"` });
+      }
+
+      drivers.sort((a, b) => b.impact - a.impact);
+      let reason;
+      if (drivers.length > 0) {
+        reason = drivers.slice(0, 3).map(d => d.text).join('; ');
+      } else if (Math.abs(deltaPeak) < 1.0) {
+        reason = 'Minimal change (steady forecast)';
+      } else {
+        reason = 'Gradual multi-day forecast / melt adjustment';
+      }
+
+      let tag = 'steady';
+      if (Math.abs(deltaPeak) >= 8.0) tag = 'major_shift';
+      else if (Math.abs(deltaPeak) >= 2.5) tag = 'shift';
+      return { reason, tag };
+    }
+
+    function buildLiveHistoryEntry(appData, nowDate) {
+      const pSeries = computeSeries('pitched', true);
+      const pNoMelt = computeSeries('pitched', false);
+      const fSeries = computeSeries('flat', true);
+      if (pSeries.length === 0) return null;
+      const pNow = computeCurrentNow('pitched');
+      const fNow = computeCurrentNow('flat');
+      const pPeak = pSeries.reduce((a, b) => b.cumPsf > a.cumPsf ? b : a, pSeries[0]);
+      const pPeakNM = pNoMelt.reduce((a, b) => b.cumPsf > a.cumPsf ? b : a, pNoMelt[0]);
+      const fPeak = fSeries.reduce((a, b) => b.cumPsf > a.cumPsf ? b : a, fSeries[0]);
+      const daysMap = {};
+      let totalSnow = 0;
+      let totalRain = 0;
+      let rosDays = 0;
+      for (const d of (appData.forecast_days || [])) {
+        if (!d.date) continue;
+        const snow = Number(d.snow || 0);
+        const rain = Number(d.rain || 0);
+        totalSnow += snow;
+        totalRain += rain;
+        if (d.ros) rosDays += 1;
+        daysMap[d.date] = {
+          label: String(d.label || d.date),
+          snow: Number(snow.toFixed(2)),
+          rain: Number(rain.toFixed(2)),
+          hi: Math.round(Number(d.hi ?? 32)),
+          lo: Math.round(Number(d.lo ?? 20))
+        };
+      }
+
+      const prev = HISTORY_ENTRIES.length > 0 ? HISTORY_ENTRIES[HISTORY_ENTRIES.length - 1] : null;
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Los_Angeles',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+      const entry = {
+        ts: nowDate.toISOString(),
+        label: `Live (${fmt.format(nowDate)})`,
+        is_live: true,
+        base_swe_flat: Number(Number(appData.base_swe_flat || 0).toFixed(3)),
+        pitched_current: Number(pNow.nowPsf.toFixed(1)),
+        pitched_peak: Number(pPeak.cumPsf.toFixed(1)),
+        pitched_peak_no_melt: Number(pPeakNM.cumPsf.toFixed(1)),
+        pitched_peak_label: pPeak.label,
+        pitched_peak_status: getStatusInfo(pPeak.cumPsf).label,
+        flat_current: Number(fNow.nowPsf.toFixed(1)),
+        flat_peak: Number(fPeak.cumPsf.toFixed(1)),
+        flat_peak_label: fPeak.label,
+        total_snow_in: Number(totalSnow.toFixed(2)),
+        total_rain_in: Number(totalRain.toFixed(2)),
+        ros_days: rosDays,
+        reset_active: Boolean(appData.reset_info && appData.reset_info.last_reset_at),
+        days: daysMap
+      };
+      entry.delta_pitched_peak = prev ? Number((entry.pitched_peak - Number(prev.pitched_peak || 0)).toFixed(1)) : null;
+      const { reason, tag } = computeHistoryDiffReasonJs(prev, entry);
+      entry.delta_reason = reason;
+      entry.tag = tag;
+      return entry;
+    }
+
+    function getEffectiveHistoryEntries() {
+      const base = Array.isArray(HISTORY_ENTRIES) ? [...HISTORY_ENTRIES] : [];
+      if (LIVE_HISTORY_ENTRY) {
+        const last = base[base.length - 1];
+        const lastTs = last ? Date.parse(last.ts || '') : 0;
+        const liveTs = Date.parse(LIVE_HISTORY_ENTRY.ts || '');
+        if (!last || (!Number.isNaN(liveTs) && liveTs > lastTs + 60000)) {
+          base.push(LIVE_HISTORY_ENTRY);
+        }
+      }
+      return base;
+    }
+
+    async function loadHistoryData() {
+      try {
+        const res = await fetch(`./history.json?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const json = await res.json();
+        if (json && Array.isArray(json.entries)) {
+          HISTORY_ENTRIES = json.entries;
+          return true;
+        }
+      } catch (err) {
+        console.warn('History file unavailable:', err);
+      }
+      return false;
+    }
+
+    function getHistoryPeak(entry) {
+      return scenario === 'flat' ? Number(entry.flat_peak || 0) : Number(entry.pitched_peak || 0);
+    }
+
+    function getHistoryCurr(entry) {
+      return scenario === 'flat' ? Number(entry.flat_current || 0) : Number(entry.pitched_current || 0);
+    }
+
+    function formatDeltaText(val, unit = 'psf') {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
+      const num = Number(val);
+      if (Math.abs(num) < 0.05) return `0.0 ${unit}`;
+      return `${num > 0 ? '+' : ''}${num.toFixed(1)} ${unit}`;
+    }
+
+    function getTagBadgeHtml(tag) {
+      if (tag === 'physics') return '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-bold uppercase mr-1">Model</span>';
+      if (tag === 'reset') return '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 border border-teal-200 text-[10px] font-bold uppercase mr-1">Reset</span>';
+      if (tag === 'major_shift') return '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-bold uppercase mr-1">Big Swing</span>';
+      return '';
+    }
+
+    function renderPeakTrendPill() {
+      const entries = getEffectiveHistoryEntries();
+      const countBadge = document.getElementById('historyCountBadge');
+      if (countBadge) {
+        if (entries.length > 0) {
+          countBadge.textContent = `${entries.length} runs`;
+          countBadge.classList.remove('hidden');
+        } else {
+          countBadge.classList.add('hidden');
+        }
+      }
+
+      const btn = document.getElementById('peakTrendBtn');
+      if (!btn) return;
+      if (entries.length < 2) {
+        btn.classList.add('hidden');
+        return;
+      }
+
+      const latest = entries[entries.length - 1];
+      const prev = entries[entries.length - 2];
+      const delta = getHistoryPeak(latest) - getHistoryPeak(prev);
+      const cutoff = Date.now() - 24 * 3600 * 1000;
+      const recent24 = entries.filter(e => {
+        const t = Date.parse(e.ts || '');
+        return !Number.isNaN(t) && t >= cutoff;
+      });
+      const rangeSet = recent24.length >= 2 ? recent24 : entries.slice(-8);
+      const peaks = rangeSet.map(getHistoryPeak);
+      const mn = Math.min(...peaks);
+      const mx = Math.max(...peaks);
+
+      const prevShort = String(prev.label || '').replace(/^[^·]*·\s*/, '') || 'prev';
+      let arrow = '→';
+      let colorCls = 'text-slate-600';
+      if (delta <= -0.5) {
+        arrow = '▼';
+        colorCls = 'text-emerald-700';
+      } else if (delta >= 0.5) {
+        arrow = '▲';
+        colorCls = 'text-amber-700';
+      }
+      const deltaStr = `${arrow} ${delta > 0 ? '+' : ''}${delta.toFixed(1)} psf`;
+      btn.innerHTML = `<span class="truncate"><strong class="${colorCls}">${escapeHtml(deltaStr)}</strong> vs ${escapeHtml(prevShort)} · 24h: ${mn.toFixed(0)}–${mx.toFixed(0)} psf</span><span class="text-sky-600 font-semibold shrink-0">History →</span>`;
+      btn.classList.remove('hidden');
+    }
+
+    function setActiveTab(tab) {
+      activeTab = tab === 'history' ? 'history' : 'forecast';
+      const isHist = activeTab === 'history';
+      document.getElementById('forecastView').classList.toggle('hidden', isHist);
+      document.getElementById('historyView').classList.toggle('hidden', !isHist);
+      document.getElementById('tabBtnForecast').className = (!isHist ? 'scenario-btn-active' : 'scenario-btn-inactive') +
+        ' px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap';
+      document.getElementById('tabBtnHistory').className = (isHist ? 'scenario-btn-active' : 'scenario-btn-inactive') +
+        ' px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5';
+      const hint = document.getElementById('tabSubtitleHint');
+      if (hint) {
+        hint.textContent = isHist
+          ? 'Comparing saved GitHub runs & live forecast snapshots'
+          : '';
+      }
+      if (isHist) {
+        renderHistoryView(false);
+      }
+    }
+
+    function renderHistoryChart(entries) {
+      const canvas = document.getElementById('historyTrendChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const { monitorThreshold, clearThreshold } = getParams();
+
+      const labels = entries.map(e => e.label || e.ts);
+      const peakData = entries.map(e => getHistoryPeak(e));
+      const currData = entries.map(e => getHistoryCurr(e));
+      const monitorLine = entries.map(() => monitorThreshold);
+      const clearLine = entries.map(() => clearThreshold);
+
+      if (historyChartInstance) {
+        historyChartInstance.destroy();
+      }
+
+      const scenColor = scenario === 'flat' ? '#0284c7' : '#059669';
+      const scenFill = scenario === 'flat' ? 'rgba(2, 132, 199, 0.12)' : 'rgba(5, 150, 105, 0.12)';
+      const maxVal = Math.max(...peakData, clearThreshold + 10, 60);
+
+      historyChartInstance = new Chart(ctx, {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'line',
+              label: `10-Day Projected Peak (${scenario === 'flat' ? 'Flat' : 'Pitched'})`,
+              data: peakData,
+              borderColor: scenColor,
+              backgroundColor: scenFill,
+              borderWidth: 2.75,
+              fill: true,
+              tension: 0.22,
+              pointRadius: entries.map(e => e.tag === 'major_shift' || e.tag === 'physics' || e.is_live ? 6 : 4),
+              pointBackgroundColor: entries.map(e => e.tag === 'physics' ? '#6366f1' : (e.tag === 'major_shift' ? '#e11d48' : scenColor)),
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 1.5
+            },
+            {
+              type: 'line',
+              label: 'Current Load at Run Time',
+              data: currData,
+              borderColor: '#64748b',
+              borderWidth: 2,
+              pointRadius: 2.5,
+              fill: false,
+              tension: 0.2
+            },
+            {
+              type: 'line',
+              label: `Monitor (${Math.round(monitorThreshold)} psf)`,
+              data: monitorLine,
+              borderColor: '#f59e0b',
+              borderWidth: 1.5,
+              borderDash: [6, 5],
+              pointRadius: 0,
+              fill: false
+            },
+            {
+              type: 'line',
+              label: `Clear Roof (${Math.round(clearThreshold)} psf)`,
+              data: clearLine,
+              borderColor: '#e11d48',
+              borderWidth: 1.5,
+              borderDash: [6, 5],
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 12, font: { size: 11, weight: '500' } }
+            },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              padding: 12,
+              cornerRadius: 10,
+              callbacks: {
+                title: items => {
+                  const e = entries[items[0].dataIndex];
+                  return `${e.label}`;
+                },
+                label: item => {
+                  if (item.datasetIndex > 1) return null;
+                  return ` ${item.dataset.label}: ${Number(item.raw).toFixed(1)} psf`;
+                },
+                afterBody: items => {
+                  const idx = items[0].dataIndex;
+                  const e = entries[idx];
+                  const prev = idx > 0 ? entries[idx - 1] : null;
+                  const lines = [];
+                  if (prev) {
+                    const d = getHistoryPeak(e) - getHistoryPeak(prev);
+                    lines.push(` Shift vs prev: ${d > 0 ? '+' : ''}${d.toFixed(1)} psf`);
+                  }
+                  if (e.delta_reason) lines.push(` Driver: ${e.delta_reason}`);
+                  lines.push(` 10d Totals: ${Number(e.total_snow_in || 0).toFixed(1)}" snow · ${Number(e.total_rain_in || 0).toFixed(2)}" rain`);
+                  return lines;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 10 }, maxRotation: 30, autoSkip: true, maxTicksLimit: 10 }
+            },
+            y: {
+              beginAtZero: true,
+              suggestedMax: Math.ceil(maxVal / 10) * 10 + 10,
+              title: { display: true, text: 'Roof Load (psf)', font: { size: 11, weight: '600' } },
+              grid: { color: '#e2e8f0' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderHistoryComparison(entries) {
+      const prevSel = document.getElementById('comparePrevSelect');
+      const currSel = document.getElementById('compareCurrSelect');
+      const banner = document.getElementById('compareReasonBanner');
+      const tbody = document.getElementById('compareDiffTableBody');
+      if (!prevSel || !currSel || !banner || !tbody) return;
+
+      if (entries.length < 2) {
+        banner.textContent = 'Need at least two recorded runs to compare changes.';
+        tbody.innerHTML = '';
+        return;
+      }
+
+      if (compareCurrIdx === null || compareCurrIdx >= entries.length) compareCurrIdx = entries.length - 1;
+      if (comparePrevIdx === null || comparePrevIdx >= entries.length) comparePrevIdx = Math.max(0, compareCurrIdx - 1);
+
+      const optsHtml = entries.map((e, idx) =>
+        `<option value="${idx}">${escapeHtml(e.label)} (${getHistoryPeak(e).toFixed(1)} psf)</option>`
+      ).join('');
+      prevSel.innerHTML = optsHtml;
+      currSel.innerHTML = optsHtml;
+      prevSel.value = String(comparePrevIdx);
+      currSel.value = String(compareCurrIdx);
+
+      const prev = entries[comparePrevIdx];
+      const curr = entries[compareCurrIdx];
+      const dPeak = getHistoryPeak(curr) - getHistoryPeak(prev);
+      const dSnow = Number(curr.total_snow_in || 0) - Number(prev.total_snow_in || 0);
+      const dRain = Number(curr.total_rain_in || 0) - Number(prev.total_rain_in || 0);
+
+      const peakPill = document.getElementById('comparePeakDelta');
+      peakPill.textContent = `Peak Δ ${formatDeltaText(dPeak)}`;
+      peakPill.className = 'px-2.5 py-1 rounded-full font-bold ' + (
+        dPeak <= -0.5 ? 'bg-emerald-100 text-emerald-800' : (dPeak >= 0.5 ? 'bg-rose-100 text-rose-800' : 'bg-slate-200 text-slate-800')
+      );
+      document.getElementById('compareSnowDelta').textContent = `Snow Δ ${dSnow > 0 ? '+' : ''}${dSnow.toFixed(1)}"`;
+      document.getElementById('compareRainDelta').textContent = `Rain Δ ${dRain > 0 ? '+' : ''}${dRain.toFixed(2)}"`;
+
+      // Use stored explicit note when comparing adjacent runs, otherwise compute fresh diff reason
+      const useStored = (compareCurrIdx === comparePrevIdx + 1) && curr.delta_reason;
+      const reasonObj = useStored
+        ? { reason: curr.delta_reason, tag: curr.tag }
+        : computeHistoryDiffReasonJs(prev, curr);
+      banner.innerHTML = `${getTagBadgeHtml(reasonObj.tag)}${escapeHtml(reasonObj.reason)}`;
+
+      const prevDays = prev.days || {};
+      const currDays = curr.days || {};
+      const allDates = Array.from(new Set([...Object.keys(prevDays), ...Object.keys(currDays)])).sort();
+      const rows = [];
+      for (const dateStr of allDates) {
+        const p = prevDays[dateStr];
+        const c = currDays[dateStr];
+        const lbl = (c && c.label) || (p && p.label) || dateStr;
+        if (c && !p) {
+          if (c.snow >= 0.2 || c.rain >= 0.05) {
+            rows.push(`
+              <tr class="bg-sky-50/50">
+                <td class="px-4 py-2 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(lbl)}</td>
+                <td class="px-3 py-2 text-right tabular-nums">${Number(c.snow).toFixed(1)}"</td>
+                <td class="px-3 py-2 text-right tabular-nums text-sky-700 font-semibold">new</td>
+                <td class="px-3 py-2 text-right tabular-nums">${Number(c.rain).toFixed(2)}"</td>
+                <td class="px-3 py-2 text-right tabular-nums text-sky-700 font-semibold">new</td>
+                <td class="px-4 py-2 text-xs text-sky-800 font-medium">Entered 10-day window</td>
+              </tr>`);
+          }
+          continue;
+        }
+        if (p && !c) continue;
+        const dS = Number(c.snow || 0) - Number(p.snow || 0);
+        const dR = Number(c.rain || 0) - Number(p.rain || 0);
+        if (Math.abs(dS) < 0.3 && Math.abs(dR) < 0.05) continue;
+        const sCls = dS > 0.3 ? 'text-amber-700 font-semibold' : (dS < -0.3 ? 'text-emerald-700 font-semibold' : 'text-slate-400');
+        const rCls = dR > 0.05 ? 'text-amber-700 font-semibold' : (dR < -0.05 ? 'text-emerald-700 font-semibold' : 'text-slate-400');
+        const note = (Math.abs(dS) >= 8 || Math.abs(dR) >= 0.75) ? 'Major model revision' : (Math.abs(dS) >= 2 || Math.abs(dR) >= 0.2 ? 'Notable shift' : 'Minor tweak');
+        rows.push(`
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(lbl)}</td>
+            <td class="px-3 py-2 text-right tabular-nums text-slate-700">${Number(p.snow).toFixed(1)}" → <strong>${Number(c.snow).toFixed(1)}"</strong></td>
+            <td class="px-3 py-2 text-right tabular-nums ${sCls}">${dS > 0 ? '+' : ''}${dS.toFixed(1)}"</td>
+            <td class="px-3 py-2 text-right tabular-nums text-slate-700">${Number(p.rain).toFixed(2)}" → <strong>${Number(c.rain).toFixed(2)}"</strong></td>
+            <td class="px-3 py-2 text-right tabular-nums ${rCls}">${dR > 0 ? '+' : ''}${dR.toFixed(2)}"</td>
+            <td class="px-4 py-2 text-xs text-slate-500">${escapeHtml(note)}</td>
+          </tr>`);
+      }
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-4 text-center text-xs text-slate-500">No significant day-by-day precipitation shifts between these two runs.</td></tr>';
+      } else {
+        tbody.innerHTML = rows.join('');
+      }
+    }
+
+    function renderHistoryTimeline(entries) {
+      const tbody = document.getElementById('historyLogBody');
+      const countEl = document.getElementById('historyTimelineCount');
+      if (!tbody) return;
+      if (countEl) countEl.textContent = `${entries.length} snapshots`;
+
+      const rev = [...entries].map((e, idx) => ({ e, idx })).reverse();
+      tbody.innerHTML = rev.map(({ e, idx }) => {
+        const prev = idx > 0 ? entries[idx - 1] : null;
+        const delta = prev ? (getHistoryPeak(e) - getHistoryPeak(prev)) : null;
+        const dCls = delta === null ? 'text-slate-400' : (delta <= -0.5 ? 'text-emerald-700 font-bold' : (delta >= 0.5 ? 'text-amber-700 font-bold' : 'text-slate-500'));
+        const isSelected = idx === compareCurrIdx;
+        const rowBg = isSelected ? 'bg-sky-50/70' : (e.is_live ? 'bg-emerald-50/40' : 'hover:bg-slate-50');
+        const st = getStatusInfo(getHistoryPeak(e));
+        return `
+          <tr data-hist-idx="${idx}" class="${rowBg} cursor-pointer transition-colors">
+            <td class="px-4 py-2.5 font-semibold text-slate-900 whitespace-nowrap">
+              ${escapeHtml(e.label)}
+              ${e.is_live ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">Live</span>' : ''}
+            </td>
+            <td class="px-3 py-2.5 text-right tabular-nums text-slate-700 whitespace-nowrap">${getHistoryCurr(e).toFixed(1)} psf</td>
+            <td class="px-3 py-2.5 text-right tabular-nums font-bold text-slate-900 whitespace-nowrap">
+              ${getHistoryPeak(e).toFixed(1)} psf
+              <span class="ml-1 inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold ${st.badgeCls}">${st.label}</span>
+            </td>
+            <td class="px-3 py-2.5 text-right tabular-nums whitespace-nowrap ${dCls}">${delta === null ? '—' : formatDeltaText(delta)}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums text-slate-600 whitespace-nowrap">${Number(e.total_snow_in || 0).toFixed(1)}" / ${Number(e.total_rain_in || 0).toFixed(2)}"</td>
+            <td class="px-4 py-2.5 text-xs text-slate-600">${getTagBadgeHtml(e.tag)}${escapeHtml(e.delta_reason || '—')}</td>
+          </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('tr[data-hist-idx]').forEach(tr => {
+        tr.addEventListener('click', () => {
+          const idx = Number(tr.getAttribute('data-hist-idx'));
+          compareCurrIdx = idx;
+          comparePrevIdx = Math.max(0, idx - 1);
+          renderHistoryComparison(entries);
+          renderHistoryTimeline(entries);
+          const card = document.getElementById('historyCompareCard');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+    }
+
+    function renderHistoryView(resetCompare = false) {
+      const entries = getEffectiveHistoryEntries();
+      if (resetCompare || compareCurrIdx === null || compareCurrIdx >= entries.length) {
+        compareCurrIdx = Math.max(0, entries.length - 1);
+        comparePrevIdx = Math.max(0, compareCurrIdx - 1);
+      }
+
+      if (entries.length > 0) {
+        const cutoff = Date.now() - 24 * 3600 * 1000;
+        const recent24 = entries.filter(e => {
+          const t = Date.parse(e.ts || '');
+          return !Number.isNaN(t) && t >= cutoff;
+        });
+        const rangeSet = recent24.length >= 2 ? recent24 : entries;
+        const peaks = rangeSet.map(getHistoryPeak);
+        document.getElementById('histRange24h').textContent = `${Math.min(...peaks).toFixed(1)}–${Math.max(...peaks).toFixed(1)} psf`;
+        const maxEntry = entries.reduce((a, b) => getHistoryPeak(b) > getHistoryPeak(a) ? b : a, entries[0]);
+        document.getElementById('histMaxRun').textContent = `${getHistoryPeak(maxEntry).toFixed(1)} psf (${maxEntry.label})`;
+
+        const latest = entries[entries.length - 1];
+        const prev = entries.length >= 2 ? entries[entries.length - 2] : null;
+        const pill = document.getElementById('histLatestDeltaPill');
+        if (prev) {
+          const d = getHistoryPeak(latest) - getHistoryPeak(prev);
+          pill.textContent = `Latest: ${formatDeltaText(d)}`;
+          pill.className = 'px-2.5 py-1 rounded-lg border font-semibold tabular-nums ' + (
+            d <= -0.5 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : (d >= 0.5 ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-slate-100 border-slate-200 text-slate-700')
+          );
+        } else {
+          pill.textContent = '1 run recorded';
+          pill.className = 'px-2.5 py-1 rounded-lg border font-semibold tabular-nums bg-slate-100 border-slate-200 text-slate-700';
+        }
+      }
+
+      if (activeTab === 'history' && entries.length > 0) {
+        renderHistoryChart(entries);
+        renderHistoryComparison(entries);
+        renderHistoryTimeline(entries);
+      }
+    }
+
+    async function initDashboard() {
+      try {
+        await Promise.allSettled([loadSnapshotData(), loadHistoryData()]);
+      } catch (err) {
+        console.warn('Using embedded fallback data.json baseline:', err);
+      }
+
+      renderMeta();
+      renderStations();
+      updateDashboard();
+      renderPeakTrendPill();
+      setInterval(renderUpdatedTimestamp, 60000);
+
+      // Automatically refresh live Open-Meteo + NWS Reno forecast on every page load
+      await refreshLiveForecast(false);
+    }
+
+    // --- Event Listeners ---
+    document.getElementById('btnPitched').addEventListener('click', () => {
+      scenario = 'pitched';
+      updateDashboard();
+      renderPeakTrendPill();
+      if (activeTab === 'history') renderHistoryView(false);
+    });
+    document.getElementById('btnFlat').addEventListener('click', () => {
+      scenario = 'flat';
+      updateDashboard();
+      renderPeakTrendPill();
+      if (activeTab === 'history') renderHistoryView(false);
+    });
+    document.getElementById('btnMeltOn').addEventListener('click', () => {
+      includeMelt = true;
+      updateDashboard();
+    });
+    document.getElementById('btnMeltOff').addEventListener('click', () => {
+      includeMelt = false;
+      updateDashboard();
+    });
+    document.getElementById('footprintSlider').addEventListener('input', (e) => {
+      roofFootprint = Number(e.target.value);
+      updateDashboard();
+    });
+    document.getElementById('btnRefreshLive').addEventListener('click', () => {
+      refreshLiveForecast(true);
+    });
+    document.getElementById('tabBtnForecast').addEventListener('click', () => {
+      setActiveTab('forecast');
+    });
+    document.getElementById('tabBtnHistory').addEventListener('click', () => {
+      setActiveTab('history');
+    });
+    document.getElementById('peakTrendBtn').addEventListener('click', () => {
+      setActiveTab('history');
+    });
+    document.getElementById('comparePrevSelect').addEventListener('change', (e) => {
+      comparePrevIdx = Number(e.target.value);
+      renderHistoryComparison(getEffectiveHistoryEntries());
+    });
+    document.getElementById('compareCurrSelect').addEventListener('change', (e) => {
+      compareCurrIdx = Number(e.target.value);
+      const entries = getEffectiveHistoryEntries();
+      renderHistoryComparison(entries);
+      renderHistoryTimeline(entries);
+    });
+
+    // Init
+    initDashboard();
+  </script>
+</body>
+</html>

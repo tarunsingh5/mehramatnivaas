@@ -1,0 +1,97 @@
+rules_version = '2';
+
+// REFERENCE RULES — NOT AUTOMATICALLY DEPLOYED.
+// Review carefully and adjust admin UID / email before publishing to Firebase project `mk-nivaas`.
+//
+// Recommended follow-up architecture improvements:
+// 1. Move guest-sensitive booking fields (name, email, phone, totalPrice) to admin-only reads,
+//    and maintain a public `availability/{id}` projection containing only { startDate, endDate, type }
+//    via a Firestore trigger or Cloud Function.
+// 2. Move the Gemini API key out of `config/keys` into `config/adminKeys` (admin-only read/write)
+//    so anonymous visitors can never read it. Better yet, proxy Gemini calls through a Cloud Function.
+// 3. Keep only the Stripe publishable key (`pk_...`) in `config/publicKeys`.
+// 4. Create `paid` bookings from a verified Stripe webhook Cloud Function (`checkout.session.completed`)
+//    rather than trusting the client `?stripe_payment=success` redirect.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.auth.token.email_verified == true
+        // Restrict to your explicit admin email(s) before deploying:
+        && request.auth.token.email in ['YOUR_ADMIN_EMAIL@example.com'];
+    }
+
+    // Public configuration (read-only for visitors, writable by admin)
+    match /config/prices {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /config/discounts {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /config/marketRates {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /config/contactInfo {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /config/publicKeys {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Admin-only secrets (e.g., Gemini key)
+    match /config/adminKeys {
+      allow read, write: if isAdmin();
+    }
+
+    // Legacy `config/keys` — lock down after migrating `stripe_publishable` to `config/publicKeys`
+    match /config/keys {
+      allow read, write: if isAdmin();
+    }
+
+    // Holiday pricing calendar
+    match /holidays/{holidayId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Recommended public read-only availability projection (no guest PII)
+    match /availability/{entryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Full bookings collection containing guest PII:
+    // - Anyone signed in (incl. anonymous) can submit a NEW `pending` request with basic validation.
+    // - Only admins can read all guest PII, update status/price, or delete bookings.
+    //   NOTE: Before locking `allow read` to `isAdmin()`, update the frontend calendar to read
+    //   from `/availability` instead of `/bookings`.
+    match /bookings/{bookingId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() || (
+        isSignedIn()
+        && request.resource.data.type == 'pending'
+        && request.resource.data.guestName is string
+        && request.resource.data.guestName.size() > 0
+        && request.resource.data.guestName.size() <= 120
+        && request.resource.data.guestEmail is string
+        && request.resource.data.guestEmail.size() <= 200
+        && request.resource.data.guestPhone is string
+        && request.resource.data.guestPhone.size() <= 40
+        && request.resource.data.totalPrice is number
+        && request.resource.data.totalPrice >= 0
+      );
+      allow update, delete: if isAdmin();
+    }
+  }
+}

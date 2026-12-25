@@ -1,0 +1,26 @@
+# Node / Vite
+node_modules/
+dist/
+*.local
+.env
+.env.*
+!.env.example
+
+# Python / Snow Load Automation
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+client_secret*.json
+token.json
+
+# Personal / raw photos (never commit)
+*.jpg
+*.jpeg
+*.png
+*.heic
+!public/images/hero-tahoe.jpg
+
+# OS / Editor
+.DS_Store
+*.log
