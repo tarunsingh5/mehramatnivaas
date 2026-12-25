@@ -87,6 +87,7 @@ interface AdminViewProps {
   onSaveStripeKey: (key: string) => Promise<void>;
   aiSuggestions: AiPriceSuggestions;
   isSuggestingPrices: boolean;
+  aiError: string | null;
   onSuggestPrices: (type: 'pricing' | 'comparables') => Promise<void>;
   firebaseNotice: string | null;
   adminStatusMessage: string | null;
@@ -134,6 +135,7 @@ export function AdminView({
   onSaveStripeKey,
   aiSuggestions,
   isSuggestingPrices,
+  aiError,
   onSuggestPrices,
   firebaseNotice,
   adminStatusMessage,
@@ -355,6 +357,14 @@ export function AdminView({
                   {isSuggestingPrices ? 'Thinking…' : 'Suggest Comp Rates'}
                 </button>
               </div>
+              {aiError && (
+                <p
+                  role="alert"
+                  className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2.5 break-words"
+                >
+                  {aiError}
+                </p>
+              )}
               {aiSuggestions.pricing && (
                 <div className="bg-sky-50 p-3 rounded-lg border border-sky-200 text-xs space-y-2">
                   <p className="font-semibold text-sky-900">

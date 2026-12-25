@@ -124,6 +124,7 @@ export default function App() {
   const [stripe, setStripe] = useState<Stripe | null>(null);
   const [aiSuggestions, setAiSuggestions] = useState<AiPriceSuggestions>({ pricing: null, comparables: null });
   const [isSuggestingPrices, setIsSuggestingPrices] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
 
   const [bookingSearchTerm, setBookingSearchTerm] = useState('');
   const [bookingDateFilter, setBookingDateFilter] = useState({ start: '', end: '' });
@@ -1208,6 +1209,7 @@ export default function App() {
     const { db } = getFirebaseServices();
     await setDoc(doc(db, 'config', 'adminKeys'), { gemini: key.trim().slice(0, 300) });
     setGeminiApiKey(key.trim());
+    setAiError(null);
     showStatus('Gemini API key saved (admin-only).');
   };
 
@@ -1221,6 +1223,7 @@ export default function App() {
   const handleSuggestPrices = async (type: 'pricing' | 'comparables') => {
     if (!geminiApiKey) return;
     setIsSuggestingPrices(true);
+    setAiError(null);
     setAiSuggestions((prev) => ({ ...prev, [type]: null }));
     try {
       const suggestion = await suggestRatesWithGemini(type, geminiApiKey, prices, holidays);
@@ -1231,7 +1234,12 @@ export default function App() {
       }
     } catch (err) {
       console.error('AI suggestion failed:', err);
-      showStatus('AI suggestion failed. Please check your Gemini API key.');
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'AI suggestion failed. Please check your Gemini API key.';
+      setAiError(msg);
+      showStatus('AI suggestion failed — see details in AI Pricing Assistant.');
     } finally {
       setIsSuggestingPrices(false);
     }
@@ -1360,6 +1368,7 @@ export default function App() {
           onSaveStripeKey={handleSaveStripeKey}
           aiSuggestions={aiSuggestions}
           isSuggestingPrices={isSuggestingPrices}
+          aiError={aiError}
           onSuggestPrices={handleSuggestPrices}
           firebaseNotice={firebaseNotice}
           adminStatusMessage={adminStatusMessage}

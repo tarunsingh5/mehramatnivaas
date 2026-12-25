@@ -74,7 +74,20 @@ Return only a JSON object with keys "weekday", "weekend", and "holiday".`;
   });
 
   if (!response.ok) {
-    throw new Error(`Gemini API request failed with status ${response.status}`);
+    let detail = '';
+    try {
+      const errBody = await response.json();
+      if (typeof errBody?.error?.message === 'string') {
+        detail = errBody.error.message.trim();
+      }
+    } catch {
+      // ignore non-JSON error bodies
+    }
+    throw new Error(
+      detail
+        ? `Gemini API (${response.status}): ${detail}`
+        : `Gemini API request failed with status ${response.status}`
+    );
   }
 
   const result = await response.json();
