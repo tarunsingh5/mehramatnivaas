@@ -33,27 +33,27 @@
   },
   "ice_dam_watch": {
     "badge": "Right-Eave Icicles (10\u201320\")",
-    "summary": "Dec 26 6:52 PM evening camera confirms heavy, dense ~32\u00b0F Sierra cement (+1.5\" SWE since 8 AM at FLF SNOTEL) clinging thickly to slanted surfaces with zero shedding; Dec 24 3:21 PM roof photos remain the latest direct eave check (~10\u201320\" shaded upper right eave icicles). Watch closely during Sun Dec 27 ~45\u00b0F thaw and Tue\u2013Thu rain-on-snow."
+    "summary": "Dec 27 8:02 AM post-plow camera confirms yesterday's dense wet snow froze solid overnight (~16\u00b0F low at FLF SNOTEL) with a ~12\u201316\" pillow still welded to sloped surfaces; Dec 24 3:21 PM roof photos remain the latest direct eave check (~10\u201320\" shaded upper right eave icicles). Watch closely through today's ~40\u00b0F sun/thaw and Tue\u2013Fri storm/ROS cycle."
   },
   "photo_baseline": {
-    "badge": "Sat, Dec 26 \u00b7 6:52 PM PST",
-    "header_chip": "Photo-Refined (Dec 26 \u00b7 6:52 PM)",
+    "badge": "Sun, Dec 27 \u00b7 8:02 AM PST",
+    "header_chip": "Photo-Refined (Dec 27 \u00b7 8:02 AM)",
     "bullets": [
       {
         "label": "Roof geometry:",
         "text": "Symmetrical wood-frame gable, ~4:12\u20135:12 pitch (~18\u00b0\u201323\u00b0) composition shingle; front porch overhang ~2.5:12\u20133.5:12."
       },
       {
-        "label": "Dec 26 evening check:",
-        "text": "6:52 PM unplowed driveway camera shows even deeper wet snow (~10\u201314\"+ fresh storm accumulation; right plow cut erased, lumpy wet surface texture) \u2014 matching live Fallen Leaf Lake SNOTEL at 6:00 PM PST (17\" total depth, 2.9\" SWE; ~13.6 psf pitched / ~15.1 psf flat SAFE)."
+        "label": "Dec 27 post-plow check:",
+        "text": "8:02 AM camera confirms clean driveway plow pass (roof untouched \u2014 no load reset); fresh vertical plow-cut walls expose ~14\u201318\" dense settled snowpack, matching live Fallen Leaf Lake SNOTEL (15\" depth, 2.90\" SWE at 7:00 AM PST; 13.6 psf pitched / 15.1 psf flat SAFE)."
       },
       {
-        "label": "Dense 32\u00b0F snowpack:",
-        "text": "Snow pillow on sloped surfaces thickened to ~12\u201315\"+ with zero sliding as FLF SNOTEL added +0.2\" SWE/hr from 3\u20136 PM at 32.0\u00b0F (dense ~6\u20137:1 Sierra cement), outpacing Open-Meteo's afternoon bridge by ~5 psf."
+        "label": "Overnight hard freeze:",
+        "text": "Temps plunged to 16.2\u00b0F overnight, freezing yesterday's wet Sierra cement solid \u2014 thick ~12\u201316\" snow pillow remains welded to sloped surfaces with zero shedding, locking in full roof retention ahead of Tue\u2013Fri storms."
       },
       {
         "label": "Icicles / ice-dam watch:",
-        "text": "Driveway angle does not show eaves; Dec 24 3:21 PM roof check remains active (~10\u201320\" dense shaded upper right eave icicles, no melt channels). Deep new wet pack sets up heavy meltwater drainage during Sun's ~45\u00b0F high before Tue\u2013Thu rain-on-snow."
+        "text": "Driveway angle does not show eaves; Dec 24 3:21 PM roof check remains active (~10\u201320\" dense shaded upper right eave icicles, no melt channels). Expect daytime meltwater during Sun\u2013Mon ~40\u00b0F highs before Tue\u2013Thu heavy wet snow & rain-on-snow (projected peak now 48.3 psf pitched MONITOR)."
       }
     ]
   },
