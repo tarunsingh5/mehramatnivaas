@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-26T19:06:04-08:00",
-  "updated_display": "Sat, Dec 26, 2026 (7:06 PM PST)",
+  "updated_at": "2026-12-26T19:36:41-08:00",
+  "updated_display": "Sat, Dec 26, 2026 (7:36 PM PST)",
   "property": {
     "title": "Meyers / South Lake Tahoe Home",
     "subtitle": "Meyers / South Lake Tahoe, CA 96150 \u00b7 2,286 sq ft, 2-story, built 2004, ~4:12\u20135:12 comp shingle",
@@ -15,11 +15,11 @@
   },
   "base_swe_flat": 2.9,
   "flfc1_obs_swe": 2.9,
-  "flfc1_obs_utc": "2026-12-27 02:00",
+  "flfc1_obs_utc": "2026-12-27 03:00",
   "flfc1_source": "NRCS SNOTEL (473:CA:SNTL)",
   "flfc1_snow_depth_in": 17.0,
   "base_psf_override": null,
-  "base_source_note": "FLFC1 live SNOTEL 2.90\" SWE (Dec 26 6 PM PST) bridged with Open-Meteo hourly precip/melt through 7 PM PST (+0.00\" SWE) = 2.90\" flat (15.1 psf flat / 13.6 psf pitched).",
+  "base_source_note": "FLFC1 live SNOTEL 2.90\" SWE (Dec 26 7 PM PST, live hourly) = 2.90\" flat (15.1 psf flat / 13.6 psf pitched).",
   "reset_info": {
     "last_reset_at": null,
     "reset_load_psf": null,
@@ -28,8 +28,8 @@
   "weather_watch": {
     "active": true,
     "title": "Winter Storm Warning",
-    "badge": "Sat 7 AM \u2013 Sat 10 PM",
-    "summary": "* CHANGES...Added timing for the heaviest snowfall. Also active: Avalanche Warning."
+    "badge": "Sat 7 PM \u2013 Sat 10 PM",
+    "summary": "* CHANGES...None. Also active: Avalanche Warning."
   },
   "ice_dam_watch": {
     "badge": "Right-Eave Icicles (10\u201320\")",
@@ -57,8 +57,8 @@
       }
     ]
   },
-  "stations_header": "Nearby Observed SWE Stations (FLFC1 Live SNOTEL \u00b7 Dec 26 6 PM PST)",
-  "stations_updated_note": "Fallen Leaf Lake (FLFC1) uses live hourly NRCS SNOTEL 473:CA:SNTL (Dec 26 6 PM PST); other Sierra stations from NOHRSC (2026-12-27 02 UTC). Fallen Leaf Lake matches Meyers' ~6,300 ft elevation.",
+  "stations_header": "Nearby Observed SWE Stations (FLFC1 Live SNOTEL \u00b7 Dec 26 7 PM PST)",
+  "stations_updated_note": "Fallen Leaf Lake (FLFC1) uses live hourly NRCS SNOTEL 473:CA:SNTL (Dec 26 7 PM PST); other Sierra stations from NOHRSC (2026-12-27 02 UTC). Fallen Leaf Lake matches Meyers' ~6,300 ft elevation.",
   "stations": [
     {
       "id": "FLFC1",
@@ -260,11 +260,11 @@
   "alerts": [
     {
       "event": "Winter Storm Warning",
-      "headline": "Winter Storm Warning issued December 26 at 7:39AM PST until December 26 at 10:00PM PST by NWS Reno NV",
-      "onset": "2026-12-26T07:39:00-08:00",
+      "headline": "Winter Storm Warning issued December 26 at 7:32PM PST until December 26 at 10:00PM PST by NWS Reno NV",
+      "onset": "2026-12-26T19:32:00-08:00",
       "ends": "2026-12-26T22:00:00-08:00",
-      "window": "Sat 7 AM \u2013 Sat 10 PM",
-      "summary": "* CHANGES...Added timing for the heaviest snowfall."
+      "window": "Sat 7 PM \u2013 Sat 10 PM",
+      "summary": "* CHANGES...None."
     },
     {
       "event": "Avalanche Warning",
