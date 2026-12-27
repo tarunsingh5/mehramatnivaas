@@ -33,27 +33,27 @@
   },
   "ice_dam_watch": {
     "badge": "Right-Eave Icicles (10\u201320\")",
-    "summary": "Dec 27 8:02 AM post-plow camera confirms yesterday's dense wet snow froze solid overnight (~16\u00b0F low at FLF SNOTEL) with a ~12\u201316\" pillow still welded to sloped surfaces; Dec 24 3:21 PM roof photos remain the latest direct eave check (~10\u201320\" shaded upper right eave icicles). Watch closely through today's ~40\u00b0F sun/thaw and Tue\u2013Fri storm/ROS cycle."
+    "summary": "Dec 27 11:56 AM bluebird-sun camera shows active midday solar melt on dark exposed surfaces as temps rise past 33\u00b0F (after 15.8\u00b0F morning low), while the bulk 14\" snowpack remains locked at 2.90\" SWE; Dec 24 3:21 PM roof check (~10\u201320\" shaded upper right eave icicles) remains active \u2014 expect afternoon meltwater refreeze tonight ahead of Tue\u2013Fri storms."
   },
   "photo_baseline": {
-    "badge": "Sun, Dec 27 \u00b7 8:02 AM PST",
-    "header_chip": "Photo-Refined (Dec 27 \u00b7 8:02 AM)",
+    "badge": "Sun, Dec 27 \u00b7 11:56 AM PST",
+    "header_chip": "Photo-Refined (Dec 27 \u00b7 11:56 AM)",
     "bullets": [
       {
         "label": "Roof geometry:",
         "text": "Symmetrical wood-frame gable, ~4:12\u20135:12 pitch (~18\u00b0\u201323\u00b0) composition shingle; front porch overhang ~2.5:12\u20133.5:12."
       },
       {
-        "label": "Dec 27 post-plow check:",
-        "text": "8:02 AM camera confirms clean driveway plow pass (roof untouched \u2014 no load reset); fresh vertical plow-cut walls expose ~14\u201318\" dense settled snowpack, matching live Fallen Leaf Lake SNOTEL (15\" depth, 2.90\" SWE at 7:00 AM PST; 13.6 psf pitched / 15.1 psf flat SAFE)."
+        "label": "Dec 27 midday check:",
+        "text": "11:56 AM camera confirms bright Tahoe bluebird sun and crisp shadows; vertical plow-cut snow wall still holds ~14\u201316\" dense pack, closely matching live Fallen Leaf Lake SNOTEL at 11:00 AM PST (settled 15\" \u2192 14\" depth, steady 2.90\" SWE at 33.1\u00b0F; ~13.6 psf pitched / ~15.1 psf flat SAFE)."
       },
       {
-        "label": "Overnight hard freeze:",
-        "text": "Temps plunged to 16.2\u00b0F overnight, freezing yesterday's wet Sierra cement solid \u2014 thick ~12\u201316\" snow pillow remains welded to sloped surfaces with zero shedding, locking in full roof retention ahead of Tue\u2013Fri storms."
+        "label": "Active solar ripening:",
+        "text": "Dark sunlit surfaces (mailbox top, sunlit upper edge of bear box, pine branches) are shedding/melting rapidly, while ~6\u201310\"+ remains on shaded/angled lid sections \u2014 indicating snowpack ripening before modest afternoon roof drainage (~12.5 psf pitched EOD est.)."
       },
       {
         "label": "Icicles / ice-dam watch:",
-        "text": "Driveway angle does not show eaves; Dec 24 3:21 PM roof check remains active (~10\u201320\" dense shaded upper right eave icicles, no melt channels). Expect daytime meltwater during Sun\u2013Mon ~40\u00b0F highs before Tue\u2013Thu heavy wet snow & rain-on-snow (projected peak now 48.3 psf pitched MONITOR)."
+        "text": "Driveway angle does not show eaves; Dec 24 3:21 PM roof check remains active (~10\u201320\" shaded upper right eave icicles, no melt channels). Full sun + ~40\u00b0F afternoon melt will refreeze after sunset ahead of Tue\u2013Thu heavy snow & ROS (peak 48.3 psf pitched MONITOR)."
       }
     ]
   },
