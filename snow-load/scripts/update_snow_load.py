@@ -11,12 +11,14 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import email
 from email import policy
 from email.message import EmailMessage
 from email.utils import parseaddr, parsedate_to_datetime
 import html as html_lib
 import imaplib
+import io
 import json
 import os
 from pathlib import Path
@@ -32,6 +34,7 @@ from dateutil import parser as dateutil_parser
 import requests
 
 PACIFIC_TZ = ZoneInfo("America/Los_Angeles")
+PST_TZ = timezone(timedelta(hours=-8))  # NRCS SNOTEL AWDB hourly data is always Local Standard Time
 USER_AGENT = "mehramatnivaas-snow-load/1.0 (+https://github.com/tarunsingh5/mehramatnivaas)"
 
 # Meyers basin floor (~6,300 ft)
@@ -63,6 +66,12 @@ DEFAULT_STATIONS_META: list[dict[str, Any]] = [
 ]
 
 NOHRSC_URL = "https://www.nohrsc.noaa.gov/nsa/reports.html?region=Sierra_Nevada&var=swe&units=e&sort=value&filter=0"
+NRCS_FLFC1_SNOTEL_ID = "473:CA:SNTL"
+NRCS_FLFC1_SNOTEL_URL = (
+    "https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/"
+    f"customSingleStationReport/hourly/{NRCS_FLFC1_SNOTEL_ID}%7Cid=%22%22%7Cname/"
+    "-48,0/WTEQ::value,SNWD::value,PREC::value,TOBS::value"
+)
 KTVL_CLI_URL = "https://forecast.weather.gov/product.php?site=NWS&product=CLI&issuedby=TVL"
 NWS_ALERTS_URL = f"https://api.weather.gov/alerts/active?point={LAT},{LON}"
 OPEN_METEO_URL = (
@@ -376,6 +385,133 @@ def fetch_nohrsc_stations() -> tuple[list[dict[str, Any]], str | None]:
     resp = requests.get(NOHRSC_URL, headers={"User-Agent": USER_AGENT}, timeout=20)
     resp.raise_for_status()
     return parse_nohrsc_html(resp.text)
+
+
+def parse_nrcs_snotel_csv(csv_text: str) -> dict[str, Any] | None:
+    """Parse latest valid hourly SWE/depth reading from NRCS AWDB SNOTEL CSV."""
+    data_lines = [
+        line for line in csv_text.splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    if len(data_lines) < 2:
+        return None
+
+    reader = csv.DictReader(io.StringIO("\n".join(data_lines)))
+    if not reader.fieldnames:
+        return None
+
+    def _find_col(keywords: tuple[str, ...]) -> str | None:
+        for field in reader.fieldnames or []:
+            low = field.strip().lower()
+            if any(k in low for k in keywords):
+                return field
+        return None
+
+    date_col = _find_col(("date",))
+    swe_col = _find_col(("snow water equivalent", "wteq"))
+    depth_col = _find_col(("snow depth", "snwd"))
+    temp_col = _find_col(("air temperature", "tobs"))
+    if not date_col or not swe_col:
+        return None
+
+    latest: dict[str, Any] | None = None
+    for row in reader:
+        raw_date = (row.get(date_col) or "").strip()
+        raw_swe = (row.get(swe_col) or "").strip()
+        if not raw_date or not raw_swe:
+            continue
+        try:
+            swe_val = float(raw_swe)
+        except ValueError:
+            continue
+        if swe_val < 0.0:
+            continue
+
+        dt_pst: datetime | None = None
+        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d %H"):
+            try:
+                dt_pst = datetime.strptime(raw_date, fmt).replace(tzinfo=PST_TZ)
+                break
+            except ValueError:
+                continue
+        if dt_pst is None:
+            continue
+
+        depth_val: float | None = None
+        if depth_col and (row.get(depth_col) or "").strip():
+            try:
+                parsed_depth = float(row[depth_col].strip())
+                if parsed_depth >= 0.0:
+                    depth_val = round(parsed_depth, 1)
+            except ValueError:
+                pass
+
+        temp_val: float | None = None
+        if temp_col and (row.get(temp_col) or "").strip():
+            try:
+                temp_val = round(float(row[temp_col].strip()), 1)
+            except ValueError:
+                pass
+
+        obs_dt_utc = dt_pst.astimezone(timezone.utc)
+        latest = {
+            "station_id": "FLFC1",
+            "snotel_id": NRCS_FLFC1_SNOTEL_ID,
+            "swe": round(swe_val, 3),
+            "snow_depth_in": depth_val,
+            "temp_f": temp_val,
+            "obs_ts_utc": obs_dt_utc.strftime("%Y-%m-%d %H:%M"),
+            "obs_ts_pst": dt_pst.strftime("%Y-%m-%d %H:%M"),
+        }
+
+    return latest
+
+
+def fetch_flfc1_snotel_hourly() -> dict[str, Any] | None:
+    """Fetch live hourly Fallen Leaf Lake SNOTEL (473:CA:SNTL) SWE & depth."""
+    resp = requests.get(NRCS_FLFC1_SNOTEL_URL, headers={"User-Agent": USER_AGENT}, timeout=20)
+    resp.raise_for_status()
+    return parse_nrcs_snotel_csv(resp.text)
+
+
+def merge_flfc1_snotel_observation(
+    stations: list[dict[str, Any]],
+    nohrsc_flfc1_obs_ts: str | None,
+    snotel_obs: dict[str, Any] | None,
+    fallback_swe: float = 0.0,
+) -> tuple[list[dict[str, Any]], float, str | None, str, float | None]:
+    """Prefer live hourly NRCS SNOTEL for FLFC1 when newer than or equal to NOHRSC."""
+    merged = [dict(s) for s in stations]
+    flfc1_idx = next((i for i, s in enumerate(merged) if s.get("id") == "FLFC1"), None)
+    nohrsc_swe = float(merged[flfc1_idx]["swe"]) if flfc1_idx is not None else float(fallback_swe)
+
+    if snotel_obs and snotel_obs.get("swe") is not None and snotel_obs.get("obs_ts_utc"):
+        snotel_dt = parse_nohrsc_obs_utc(snotel_obs["obs_ts_utc"])
+        nohrsc_dt = parse_nohrsc_obs_utc(nohrsc_flfc1_obs_ts)
+        if snotel_dt is not None and (nohrsc_dt is None or snotel_dt >= nohrsc_dt):
+            swe_val = round(float(snotel_obs["swe"]), 3)
+            depth_val = snotel_obs.get("snow_depth_in")
+            if depth_val is not None:
+                note = f"Closest match to Meyers (~6,300 ft) — live hourly SNOTEL ({depth_val:.0f}\" depth)"
+            else:
+                note = "Closest match to Meyers (~6,300 ft) — live hourly SNOTEL"
+            flfc1_meta = DEFAULT_STATIONS_META[0]
+            updated_row = {
+                "id": "FLFC1",
+                "name": flfc1_meta["name"],
+                "elev": (merged[flfc1_idx]["elev"] if flfc1_idx is not None else flfc1_meta["elev"]),
+                "swe": round(swe_val, 2),
+                "note": note,
+                "highlight": True,
+                "obs_ts_utc": snotel_obs["obs_ts_utc"],
+            }
+            if flfc1_idx is not None:
+                merged[flfc1_idx] = updated_row
+            else:
+                merged.insert(0, updated_row)
+            return merged, swe_val, snotel_obs["obs_ts_utc"], f"NRCS SNOTEL ({NRCS_FLFC1_SNOTEL_ID})", depth_val
+
+    return merged, nohrsc_swe, nohrsc_flfc1_obs_ts, "NOHRSC", None
 
 
 def parse_ktvl_cli_text(html_or_text: str) -> dict[str, Any]:
@@ -1175,13 +1311,23 @@ def compute_effective_baseline(
     all_hourly: list[dict[str, Any]],
     now_pacific: datetime,
     flfc1_obs_utc: str | None = None,
+    flfc1_source: str = "NOHRSC",
 ) -> tuple[float, str, dict[str, Any]]:
     current_hour_start = now_pacific.replace(minute=0, second=0, microsecond=0)
     reset_at_raw = state.get("last_reset_at")
+    sensor_label = "FLFC1 live SNOTEL" if "SNOTEL" in str(flfc1_source).upper() else "FLFC1 sensor"
     if not reset_at_raw:
         obs_dt = parse_nohrsc_obs_utc(flfc1_obs_utc)
         if obs_dt is not None:
             lag_hours = (current_hour_start - obs_dt).total_seconds() / 3600.0
+            if lag_hours == 0.0:
+                obs_label = obs_dt.strftime("%b %-d %-I %p %Z")
+                note = (
+                    f"{sensor_label} {flfc1_swe:.2f}\" SWE ({obs_label}, live hourly) "
+                    f"= {flfc1_swe:.2f}\" flat ({flfc1_swe * PSF_PER_IN_WATER:.1f} psf flat / "
+                    f"{flfc1_swe * 0.90 * PSF_PER_IN_WATER:.1f} psf pitched)."
+                )
+                return round(flfc1_swe, 3), note, {"last_reset_at": None, "reset_load_psf": None, "note": None}
             if 0.0 < lag_hours <= 48.0:
                 bridge_hours = [h for h in all_hourly if obs_dt < h["time"] < current_hour_start]
                 bridged_swe = accumulate_hourly_swe(flfc1_swe, bridge_hours)
@@ -1189,14 +1335,15 @@ def compute_effective_baseline(
                 obs_label = obs_dt.strftime("%b %-d %-I %p %Z")
                 now_label = current_hour_start.strftime("%-I %p %Z")
                 note = (
-                    f"FLFC1 sensor {flfc1_swe:.2f}\" SWE ({obs_label}) bridged with Open-Meteo hourly "
+                    f"{sensor_label} {flfc1_swe:.2f}\" SWE ({obs_label}) bridged with Open-Meteo hourly "
                     f"precip/melt through {now_label} ({delta:+.2f}\" SWE) = {bridged_swe:.2f}\" flat "
                     f"({bridged_swe * PSF_PER_IN_WATER:.1f} psf flat / {bridged_swe * 0.90 * PSF_PER_IN_WATER:.1f} psf pitched)."
                 )
                 return round(bridged_swe, 3), note, {"last_reset_at": None, "reset_load_psf": None, "note": None}
 
+        source_desc = "NRCS SNOTEL Fallen Leaf Lake (473:CA:SNTL / FLFC1, 6,260 ft)" if "SNOTEL" in str(flfc1_source).upper() else "NOHRSC Fallen Leaf Lake (FLFC1, 6,260 ft)"
         note = (
-            f"Starting SWE of {flfc1_swe:.2f}\" uses NOHRSC Fallen Leaf Lake (FLFC1, 6,260 ft) "
+            f"Starting SWE of {flfc1_swe:.2f}\" uses {source_desc} "
             f"= {flfc1_swe * PSF_PER_IN_WATER:.1f} psf flat / {flfc1_swe * 0.90 * PSF_PER_IN_WATER:.1f} psf pitched."
         )
         return flfc1_swe, note, {"last_reset_at": None, "reset_load_psf": None, "note": None}
@@ -1635,16 +1782,27 @@ def main(argv: list[str] | None = None) -> int:
 
     # 1. Fetch live weather & station observations
     stations: list[dict[str, Any]] = []
-    flfc1_obs_ts: str | None = None
+    nohrsc_obs_ts: str | None = None
     try:
-        stations, flfc1_obs_ts = fetch_nohrsc_stations()
+        stations, nohrsc_obs_ts = fetch_nohrsc_stations()
     except Exception as exc:
         print(f"Warning: NOHRSC fetch failed ({type(exc).__name__}); falling back to prior stations.", file=sys.stderr)
         stations = existing_data.get("stations") or []
-        flfc1_obs_ts = existing_data.get("flfc1_obs_utc")
+        nohrsc_obs_ts = existing_data.get("flfc1_obs_utc")
 
-    flfc1 = next((s for s in stations if s["id"] == "FLFC1"), None)
-    flfc1_swe = float(flfc1["swe"]) if flfc1 else float(existing_data.get("flfc1_obs_swe") or existing_data.get("base_swe_flat") or 0.0)
+    snotel_obs: dict[str, Any] | None = None
+    try:
+        snotel_obs = fetch_flfc1_snotel_hourly()
+    except Exception as exc:
+        print(f"Warning: NRCS SNOTEL ({NRCS_FLFC1_SNOTEL_ID}) fetch failed ({type(exc).__name__}); using NOHRSC.", file=sys.stderr)
+
+    fallback_swe = float(existing_data.get("flfc1_obs_swe") or existing_data.get("base_swe_flat") or 0.0)
+    stations, flfc1_swe, flfc1_obs_ts, flfc1_source, flfc1_snow_depth_in = merge_flfc1_snotel_observation(
+        stations,
+        nohrsc_obs_ts,
+        snotel_obs,
+        fallback_swe=fallback_swe,
+    )
 
     try:
         ktvl_cli = fetch_ktvl_cli()
@@ -1698,6 +1856,7 @@ def main(argv: list[str] | None = None) -> int:
         all_hourly,
         now_pacific,
         flfc1_obs_utc=flfc1_obs_ts,
+        flfc1_source=flfc1_source,
     )
     summary = build_summary(forecast_days, base_swe_flat, DEFAULT_FOOTPRINT)
 
@@ -1710,16 +1869,26 @@ def main(argv: list[str] | None = None) -> int:
         "badge": photo_obs.get("ice_badge") or (existing_data.get("ice_dam_watch") or {}).get("badge") or "Watch",
         "summary": photo_obs.get("ice_summary") or (existing_data.get("ice_dam_watch") or {}).get("summary") or "Monitor eaves for icicle growth.",
     }
-    stations_header = (
-        f"Nearby Observed SWE Stations (NOHRSC, {flfc1_obs_ts} UTC)"
-        if flfc1_obs_ts
-        else "Nearby Observed SWE Stations (NOHRSC)"
-    )
-    stations_note = (
-        f"Latest published Sierra Nevada sensor readings ({flfc1_obs_ts} UTC). Fallen Leaf Lake matches Meyers' ~6,300 ft elevation."
-        if flfc1_obs_ts
-        else "Latest published Sierra Nevada sensor readings. Fallen Leaf Lake matches Meyers' ~6,300 ft elevation."
-    )
+    if "SNOTEL" in flfc1_source.upper() and flfc1_obs_ts:
+        snotel_dt_p = parse_nohrsc_obs_utc(flfc1_obs_ts)
+        snotel_label = snotel_dt_p.strftime("%b %-d %-I %p %Z") if snotel_dt_p else f"{flfc1_obs_ts} UTC"
+        stations_header = f"Nearby Observed SWE Stations (FLFC1 Live SNOTEL · {snotel_label})"
+        other_suffix = f"; other Sierra stations from NOHRSC ({nohrsc_obs_ts} UTC)" if nohrsc_obs_ts else ""
+        stations_note = (
+            f"Fallen Leaf Lake (FLFC1) uses live hourly NRCS SNOTEL {NRCS_FLFC1_SNOTEL_ID} ({snotel_label}){other_suffix}. "
+            "Fallen Leaf Lake matches Meyers' ~6,300 ft elevation."
+        )
+    else:
+        stations_header = (
+            f"Nearby Observed SWE Stations (NOHRSC, {flfc1_obs_ts} UTC)"
+            if flfc1_obs_ts
+            else "Nearby Observed SWE Stations (NOHRSC)"
+        )
+        stations_note = (
+            f"Latest published Sierra Nevada sensor readings ({flfc1_obs_ts} UTC). Fallen Leaf Lake matches Meyers' ~6,300 ft elevation."
+            if flfc1_obs_ts
+            else "Latest published Sierra Nevada sensor readings. Fallen Leaf Lake matches Meyers' ~6,300 ft elevation."
+        )
 
     new_data: dict[str, Any] = {
         "schema_version": 1,
@@ -1741,6 +1910,8 @@ def main(argv: list[str] | None = None) -> int:
         "base_swe_flat": base_swe_flat,
         "flfc1_obs_swe": round(flfc1_swe, 3),
         "flfc1_obs_utc": flfc1_obs_ts,
+        "flfc1_source": flfc1_source,
+        "flfc1_snow_depth_in": flfc1_snow_depth_in,
         "base_psf_override": None,
         "base_source_note": base_source_note,
         "reset_info": reset_info,
@@ -1766,7 +1937,7 @@ def main(argv: list[str] | None = None) -> int:
 
     subject, plain_body, html_body = render_email(new_data, dashboard_url)
 
-    print(f"Updated baseline SWE (flat): {base_swe_flat:.2f}\" (FLFC1 live: {flfc1_swe:.2f}\")")
+    print(f"Updated baseline SWE (flat): {base_swe_flat:.2f}\" (FLFC1 [{flfc1_source}]: {flfc1_swe:.2f}\")")
     print(
         f"Pitched (0.90/0.75): current {summary['pitched']['current_psf']:.1f} psf "
         f"({summary['pitched']['current_status']}), peak {summary['pitched']['peak_psf']:.1f} psf "

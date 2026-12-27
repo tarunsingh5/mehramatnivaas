@@ -580,5 +580,93 @@ class TestGeminiVision(unittest.TestCase):
         self.assertEqual(gen_cfg["thinkingConfig"], {"thinkingLevel": "low"})
 
 
+class TestNrcsSnotelHourly(unittest.TestCase):
+    SAMPLE_CSV = """# Fallen Leaf (473)
+# California SNOTEL Site - 6250 ft
+# As of: Dec 26, 2026, 6:58:29 PM GMT-08:00
+Date,Snow Water Equivalent (in),Snow Depth (in),Precipitation Accumulation (in),Air Temperature Observed (degF)
+2026-12-26 16:00,2.5,16,9.00,32.0
+2026-12-26 17:00,2.7,16,9.20,32.0
+2026-12-26 18:00,2.9,17,9.30,32.0
+2026-12-26 19:00,,,9.30,31.5
+"""
+
+    def test_parse_nrcs_snotel_csv_skips_blank_trailing_rows(self) -> None:
+        parsed = usl.parse_nrcs_snotel_csv(self.SAMPLE_CSV)
+        self.assertIsNotNone(parsed)
+        assert parsed is not None
+        self.assertEqual(parsed["station_id"], "FLFC1")
+        self.assertEqual(parsed["snotel_id"], "473:CA:SNTL")
+        self.assertAlmostEqual(parsed["swe"], 2.9, places=3)
+        self.assertEqual(parsed["snow_depth_in"], 17.0)
+        self.assertEqual(parsed["temp_f"], 32.0)
+        # 2026-12-26 18:00 PST (UTC-8) == 2026-12-27 02:00 UTC
+        self.assertEqual(parsed["obs_ts_utc"], "2026-12-27 02:00")
+        obs_p = usl.parse_nohrsc_obs_utc(parsed["obs_ts_utc"])
+        self.assertIsNotNone(obs_p)
+        assert obs_p is not None
+        self.assertEqual(obs_p.strftime("%Y-%m-%d %H:%M"), "2026-12-26 18:00")
+
+    def test_merge_prefers_fresher_snotel_and_falls_back_to_nohrsc(self) -> None:
+        nohrsc_stations = [
+            {"id": "FLFC1", "name": "Fallen Leaf Lake", "elev": "6,260 ft", "swe": 1.6, "note": "NOHRSC note", "highlight": True},
+            {"id": "THOC1", "name": "Tahoe City Cross", "elev": "6,791 ft", "swe": 3.2, "note": "North shore", "highlight": False},
+        ]
+        snotel = usl.parse_nrcs_snotel_csv(self.SAMPLE_CSV)
+        merged, swe, obs_ts, source, depth = usl.merge_flfc1_snotel_observation(
+            nohrsc_stations, "2026-12-26 19", snotel, fallback_swe=1.6
+        )
+        self.assertAlmostEqual(swe, 2.9, places=3)
+        self.assertEqual(obs_ts, "2026-12-27 02:00")
+        self.assertIn("SNOTEL", source)
+        self.assertEqual(depth, 17.0)
+        self.assertEqual(merged[0]["swe"], 2.9)
+        self.assertIn("17\" depth", merged[0]["note"])
+        self.assertEqual(merged[1]["swe"], 3.2)
+
+        # Fallback when SNOTEL is unavailable
+        fb_stations, fb_swe, fb_ts, fb_source, fb_depth = usl.merge_flfc1_snotel_observation(
+            nohrsc_stations, "2026-12-26 19", None, fallback_swe=1.6
+        )
+        self.assertAlmostEqual(fb_swe, 1.6, places=3)
+        self.assertEqual(fb_ts, "2026-12-26 19")
+        self.assertEqual(fb_source, "NOHRSC")
+        self.assertIsNone(fb_depth)
+        self.assertEqual(fb_stations[0]["swe"], 1.6)
+
+        # Fallback when SNOTEL is older than NOHRSC
+        stale_snotel = {**snotel, "obs_ts_utc": "2026-12-26 15:00", "swe": 1.4}
+        _, stale_swe, stale_ts, stale_source, _ = usl.merge_flfc1_snotel_observation(
+            nohrsc_stations, "2026-12-26 19", stale_snotel, fallback_swe=1.6
+        )
+        self.assertAlmostEqual(stale_swe, 1.6, places=3)
+        self.assertEqual(stale_ts, "2026-12-26 19")
+        self.assertEqual(stale_source, "NOHRSC")
+
+        # Inserts FLFC1 even if NOHRSC completely failed
+        ins_stations, ins_swe, _, ins_source, _ = usl.merge_flfc1_snotel_observation(
+            [], None, snotel, fallback_swe=1.0
+        )
+        self.assertEqual(len(ins_stations), 1)
+        self.assertEqual(ins_stations[0]["id"], "FLFC1")
+        self.assertAlmostEqual(ins_swe, 2.9, places=3)
+        self.assertIn("SNOTEL", ins_source)
+
+    def test_zero_lag_live_snotel_baseline_note(self) -> None:
+        now_p = datetime(2026, 12, 26, 18, 55, tzinfo=PACIFIC_TZ)
+        swe, note, _ = usl.compute_effective_baseline(
+            {"last_reset_at": None},
+            2.9,
+            [],
+            now_p,
+            flfc1_obs_utc="2026-12-27 02:00",
+            flfc1_source="NRCS SNOTEL (473:CA:SNTL)",
+        )
+        self.assertAlmostEqual(swe, 2.9, places=3)
+        self.assertIn("FLFC1 live SNOTEL", note)
+        self.assertIn("live hourly", note)
+        self.assertIn("13.6 psf pitched", note)
+
+
 if __name__ == "__main__":
     unittest.main()
