@@ -8,6 +8,12 @@ on:
       - 'firestore.rules.recommended'
   workflow_dispatch:
   workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref or commit SHA to check out and deploy (defaults to triggering SHA)'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -24,6 +30,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
