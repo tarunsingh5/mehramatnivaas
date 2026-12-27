@@ -5,7 +5,7 @@
   "last_processed_gmail_msg_id": null,
   "last_processed_gmail_internal_date": 0,
   "last_processed_imap_uid": 908198,
-  "last_email_sent_date": "2026-12-26",
+  "last_email_sent_date": "2026-12-27",
   "latest_photo_observation": {
     "badge": "Sun, Dec 27 \u00b7 11:56 AM PST",
     "header_chip": "Photo-Refined (Dec 27 \u00b7 11:56 AM)",
@@ -30,5 +30,5 @@
       }
     ]
   },
-  "last_run_at": "2026-12-27T07:25:39-08:00"
+  "last_run_at": "2026-12-27T12:43:50-08:00"
 }
