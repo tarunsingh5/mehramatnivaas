@@ -33,27 +33,27 @@
   },
   "ice_dam_watch": {
     "badge": "Right-Eave Icicles (10\u201320\")",
-    "summary": "Dec 27 11:56 AM bluebird-sun camera shows active midday solar melt on dark exposed surfaces as temps rise past 33\u00b0F (after 15.8\u00b0F morning low), while the bulk 14\" snowpack remains locked at 2.90\" SWE; Dec 24 3:21 PM roof check (~10\u201320\" shaded upper right eave icicles) remains active \u2014 expect afternoon meltwater refreeze tonight ahead of Tue\u2013Fri storms."
+    "summary": "Dec 27 4:14 PM camera confirms active afternoon melt on thin/dark surfaces (lower driveway melted to wet bare asphalt, bear-box lid thinned to ~4\u20136\" with zero sliding) while the 14\" bulk snowpack held steady at 2.9\u20133.0\" SWE; Dec 24 3:21 PM roof check (~10\u201320\" shaded upper right eave icicles) remains active \u2014 expect hard refreeze tonight before the Tue\u2013Sat Winter Storm Watch."
   },
   "photo_baseline": {
-    "badge": "Sun, Dec 27 \u00b7 11:56 AM PST",
-    "header_chip": "Photo-Refined (Dec 27 \u00b7 11:56 AM)",
+    "badge": "Sun, Dec 27 \u00b7 4:14 PM PST",
+    "header_chip": "Photo-Refined (Dec 27 \u00b7 4:14 PM)",
     "bullets": [
       {
         "label": "Roof geometry:",
         "text": "Symmetrical wood-frame gable, ~4:12\u20135:12 pitch (~18\u00b0\u201323\u00b0) composition shingle; front porch overhang ~2.5:12\u20133.5:12."
       },
       {
-        "label": "Dec 27 midday check:",
-        "text": "11:56 AM camera confirms bright Tahoe bluebird sun and crisp shadows; vertical plow-cut snow wall still holds ~14\u201316\" dense pack, closely matching live Fallen Leaf Lake SNOTEL at 11:00 AM PST (settled 15\" \u2192 14\" depth, steady 2.90\" SWE at 33.1\u00b0F; ~13.6 psf pitched / ~15.1 psf flat SAFE)."
+        "label": "Dec 27 afternoon check:",
+        "text": "4:14 PM camera shows lower half of the plowed driveway melted to wet bare asphalt/slush under 35\u201338\u00b0F sun (watch for refreeze/black ice tonight), while the undisturbed right snowbank wall still stands ~13\u201315\" \u2014 matching live Fallen Leaf Lake SNOTEL at 3:00 PM PST (14\" depth, 2.9\u20133.0\" SWE; ~13.5\u201314.0 psf pitched / ~15.1\u201315.6 psf flat SAFE)."
       },
       {
-        "label": "Active solar ripening:",
-        "text": "Dark sunlit surfaces (mailbox top, sunlit upper edge of bear box, pine branches) are shedding/melting rapidly, while ~6\u201310\"+ remains on shaded/angled lid sections \u2014 indicating snowpack ripening before modest afternoon roof drainage (~12.5 psf pitched EOD est.)."
+        "label": "Melt vs. bulk retention:",
+        "text": "Bear-box sides melted clean and its slanted lid pillow shrank from ~12\u201316\" (8 AM) to ~4\u20136\" without sliding, while pine branches shed mostly bare \u2014 confirming surface melt/settling with minimal bulk SWE drainage from thick snowpacks."
       },
       {
         "label": "Icicles / ice-dam watch:",
-        "text": "Driveway angle does not show eaves; Dec 24 3:21 PM roof check remains active (~10\u201320\" shaded upper right eave icicles, no melt channels). Full sun + ~40\u00b0F afternoon melt will refreeze after sunset ahead of Tue\u2013Thu heavy snow & ROS (peak 48.3 psf pitched MONITOR)."
+        "text": "Driveway angle does not show eaves; Dec 24 3:21 PM roof check remains active (~10\u201320\" shaded upper right eave icicles, no melt channels). High clouds thickening ahead of Mon light snow and the Tue 10 AM \u2013 Sat 4 AM Winter Storm Watch (10-day peak 41.1 psf pitched MONITOR)."
       }
     ]
   },
