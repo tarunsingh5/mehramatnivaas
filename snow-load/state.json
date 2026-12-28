@@ -7,26 +7,26 @@
   "last_processed_imap_uid": 908343,
   "last_email_sent_date": "2026-12-27",
   "latest_photo_observation": {
-    "badge": "Sun, Dec 27 \u00b7 4:14 PM PST",
-    "header_chip": "Photo-Refined (Dec 27 \u00b7 4:14 PM)",
+    "badge": "Mon, Dec 28 \u00b7 10:47 AM PST",
+    "header_chip": "Photo-Refined (Dec 28 \u00b7 10:47 AM)",
     "ice_badge": "Right-Eave Icicles (10\u201320\")",
-    "ice_summary": "Dec 27 4:14 PM camera confirms active afternoon melt on thin/dark surfaces (lower driveway melted to wet bare asphalt, bear-box lid thinned to ~4\u20136\" with zero sliding) while the 14\" bulk snowpack held steady at 2.9\u20133.0\" SWE; Dec 24 3:21 PM roof check (~10\u201320\" shaded upper right eave icicles) remains active \u2014 expect hard refreeze tonight before the Tue\u2013Sat Winter Storm Watch.",
+    "ice_summary": "Dec 28 10:47 AM pre-storm camera confirms a dry overnight freeze (~25\u00b0F) with the 13\" bulk snowpack locked at ~2.9\u20133.0\" SWE; Dec 24 3:21 PM roof check (~10\u201320\" shaded upper right eave icicles) remains active heading into tonight's Winter Weather Advisory and Tue 10 AM \u2013 Sat 4 AM Blizzard Warning (2\u20135 ft wet snow, 45\u201355 mph gusts).",
     "bullets": [
       {
         "label": "Roof geometry:",
         "text": "Symmetrical wood-frame gable, ~4:12\u20135:12 pitch (~18\u00b0\u201323\u00b0) composition shingle; front porch overhang ~2.5:12\u20133.5:12."
       },
       {
-        "label": "Dec 27 afternoon check:",
-        "text": "4:14 PM camera shows lower half of the plowed driveway melted to wet bare asphalt/slush under 35\u201338\u00b0F sun (watch for refreeze/black ice tonight), while the undisturbed right snowbank wall still stands ~13\u201315\" \u2014 matching live Fallen Leaf Lake SNOTEL at 3:00 PM PST (14\" depth, 2.9\u20133.0\" SWE; ~13.5\u201314.0 psf pitched / ~15.1\u201315.6 psf flat SAFE)."
+        "label": "Dec 28 pre-storm check:",
+        "text": "10:47 AM driveway camera is unchanged from Sun 4:14 PM (dry overnight, ~13\u201315\" right snowbank wall, ~4\u20136\" cap holding on slanted lid, lower asphalt bare/damp) \u2014 matching live Fallen Leaf Lake SNOTEL at 10:00 AM PST (13\" depth, 2.9\u20133.0\" SWE; ~13.6\u201314.0 psf pitched / ~15.1\u201315.6 psf flat SAFE)."
       },
       {
-        "label": "Melt vs. bulk retention:",
-        "text": "Bear-box sides melted clean and its slanted lid pillow shrank from ~12\u201316\" (8 AM) to ~4\u20136\" without sliding, while pine branches shed mostly bare \u2014 confirming surface melt/settling with minimal bulk SWE drainage from thick snowpacks."
+        "label": "Blizzard Warning upgrade:",
+        "text": "NWS Reno upgraded Tue 10 AM \u2013 Sat 4 AM to a Blizzard Warning (2\u20135 ft heavy, wet snow below 7,000 ft; 45\u201355 mph basin gusts; 3\u20134\"/hr Wed rates) \u2014 expect heavy roof loading plus asymmetric wind drifting if snow levels stay below 6,300 ft."
       },
       {
         "label": "Icicles / ice-dam watch:",
-        "text": "Driveway angle does not show eaves; Dec 24 3:21 PM roof check remains active (~10\u201320\" shaded upper right eave icicles, no melt channels). High clouds thickening ahead of Mon light snow and the Tue 10 AM \u2013 Sat 4 AM Winter Storm Watch (10-day peak 41.1 psf pitched MONITOR)."
+        "text": "Driveway angle does not show eaves; Dec 24 3:21 PM roof check remains active (~10\u201320\" shaded upper right eave icicles, no melt channels). Monitor Wed\u2013Thu rain/snow line closely for ice-dam backup or rapid load spikes toward 40\u201355+ psf."
       }
     ]
   },
