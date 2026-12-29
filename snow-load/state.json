@@ -7,26 +7,26 @@
   "last_processed_imap_uid": 908510,
   "last_email_sent_date": "2026-12-28",
   "latest_photo_observation": {
-    "badge": "Mon, Dec 28 \u00b7 2:07 PM PST",
-    "header_chip": "Photo-Refined (Dec 28 \u00b7 2:07 PM)",
+    "badge": "Tue, Dec 29 \u00b7 7:49 AM PST",
+    "header_chip": "Photo-Refined (Dec 29 \u00b7 7:49 AM)",
     "ice_badge": "Right-Eave Icicles (10\u201320\")",
-    "ice_summary": "Dec 28 2:07 PM final pre-storm camera confirms dry conditions and minimal bulk melt despite 41.5\u00b0F at FLF SNOTEL (14\" depth, 2.9\u20133.0\" SWE held steady); Dec 24 3:21 PM roof check (~10\u201320\" shaded upper right eave icicles) remains active heading into the 4 PM Winter Weather Advisory and Tue\u2013Sat Blizzard Warning (pitched peak now 56.7 psf CLEAR ROOF).",
+    "ice_summary": "Dec 29 7:49 AM camera confirms a light ~2\" overnight coating (+0.1\u20130.2\" SWE at 27\u201329\u00b0F) just 2 hours before the 10 AM Blizzard Warning; Dec 24 3:21 PM roof check (~10\u201320\" shaded upper right eave icicles) remains active heading into ~63\" Tue\u2013Fri snow and Sun Jan 3 rain-on-snow.",
     "bullets": [
       {
         "label": "Roof geometry:",
         "text": "Symmetrical wood-frame gable, ~4:12\u20135:12 pitch (~18\u00b0\u201323\u00b0) composition shingle; front porch overhang ~2.5:12\u20133.5:12."
       },
       {
-        "label": "Dec 28 pre-advisory check:",
-        "text": "2:07 PM driveway camera stays dry 2 hours before the 4 PM Winter Weather Advisory (bare damp lower asphalt, ~13\u201315\" right snowbank wall, ~4\u20136\" cap still holding on slanted lid) \u2014 matching live Fallen Leaf Lake SNOTEL at 1:00 PM PST (14\" depth, 2.9\" SWE at 41.5\u00b0F; ~13.6\u201314.0 psf pitched / ~15.1\u201315.6 psf flat SAFE)."
+        "label": "Dec 29 pre-blizzard check:",
+        "text": "7:49 AM driveway camera shows ~1.5\u20132.5\" smooth fresh overnight snow re-covering yesterday's bare lower asphalt (~15\u201317\" right snowbank wall, ~6\u20138\" cap on slanted lid) \u2014 matching live Fallen Leaf Lake SNOTEL at 7:00 AM PST (15\" depth, 3.1\" SWE at 29.1\u00b0F; 14.5 psf pitched / 16.1 psf flat SAFE)."
       },
       {
-        "label": "Blizzard Warning & CLEAR ROOF track:",
-        "text": "12:52 PM model run crossed CLEAR ROOF for the first time: pitched load climbs to 43.7 psf Thu 12/31 (MONITOR), 51.5 psf Fri 1/1, and 55.3\u201356.7 psf Mon 1/4\u2013Thu 1/7 (CLEAR ROOF; 62.8 psf no-melt) under the Tue 10 AM \u2013 Sat 4 AM Blizzard Warning (2\u20135 ft wet snow, 45\u201355 mph gusts)."
+        "label": "Blizzard Warning ramp:",
+        "text": "4:43 AM model shifted snowier for the Tue 10 AM \u2013 Sat 4 AM Blizzard Warning (~62.6\" Tue\u2013Fri, led by ~29.3\" Wed): pitched load climbs to 38.0 psf Wed, 43.7 psf Thu (MONITOR), 52.4 psf Fri, and 58.5\u201361.3 psf Sun\u2013Mon (CLEAR ROOF) if not cleared during the Sat Jan 2 break."
       },
       {
         "label": "Icicles / ice-dam watch:",
-        "text": "Driveway angle does not show eaves; Dec 24 3:21 PM roof check remains active (~10\u201320\" shaded upper right eave icicles, no melt channels). Heavy Wed\u2013Fri wet snow + rain-on-snow (5.97\" rain + 34.4\" snow) creates high ice-dam and roof-clearing priority for Sat Jan 2+."
+        "text": "Driveway angle does not show eaves; Dec 24 3:21 PM roof check remains active (~10\u201320\" shaded upper right eave icicles, no melt channels). Heavy Wed\u2013Fri wet snow + Sun 1/3 rain-on-snow (1.78\" rain) makes Sat Jan 2 the prime clearing window."
       }
     ]
   },
