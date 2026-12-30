@@ -1,7 +1,10 @@
-import { AlertTriangle, BadgeDollarSign, Heart, MapPin, Snowflake } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { AlertTriangle, BadgeDollarSign, Car, Heart, MapPin, Snowflake } from 'lucide-react';
+import { fetchTahoeRoadConditions, type TahoeRoadConditions } from '../lib/roads';
 import type { Booking, DateRange, DiscountTier, Holiday, MarketRates, Prices, WeatherPeriod } from '../types/booking';
 import { BookingCalendar } from './BookingCalendar';
 import { BookingSummaryForm } from './BookingSummaryForm';
+import { RoadConditionsSection, RoadStatusHeroPill } from './RoadConditionsSection';
 import { WeatherWidget } from './WeatherWidget';
 
 interface MainViewProps {
@@ -72,6 +75,47 @@ export function MainView({
   weather,
   weatherError,
 }: MainViewProps) {
+  const [roads, setRoads] = useState<TahoeRoadConditions | null>(null);
+  const [roadsLoading, setRoadsLoading] = useState(true);
+  const [roadsError, setRoadsError] = useState<string | null>(null);
+
+  const loadRoads = useCallback((signal?: AbortSignal) => {
+    setRoadsLoading(true);
+    setRoadsError(null);
+    fetchTahoeRoadConditions(signal)
+      .then((data) => {
+        if (!signal?.aborted) {
+          setRoads(data);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!signal?.aborted) {
+          setRoadsError(err instanceof Error ? err.message : 'Unable to load road conditions.');
+        }
+      })
+      .finally(() => {
+        if (!signal?.aborted) {
+          setRoadsLoading(false);
+        }
+      });
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadRoads(controller.signal);
+
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadRoads();
+      }
+    }, 5 * 60 * 1000);
+
+    return () => {
+      controller.abort();
+      window.clearInterval(interval);
+    };
+  }, [loadRoads]);
+
   return (
     <div className="w-full max-w-6xl mx-auto">
       <div className="relative h-64 sm:h-80 w-full overflow-hidden rounded-t-2xl shadow-lg bg-slate-800">
@@ -81,6 +125,9 @@ export function MainView({
           alt="Scenic Sierra Nevada lake and pine trees in winter"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-slate-950/15" />
+        <div className="absolute top-4 left-4 z-10">
+          <RoadStatusHeroPill roads={roads} loading={roadsLoading} />
+        </div>
         <div className="absolute top-4 right-4 z-10">
           <WeatherWidget weather={weather} error={weatherError} />
         </div>
@@ -181,7 +228,22 @@ export function MainView({
           />
         </section>
 
+        <RoadConditionsSection
+          roads={roads}
+          loading={roadsLoading}
+          error={roadsError}
+          onRefresh={() => loadRoads()}
+        />
+
         <footer className="mt-10 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-400">
+          <a
+            href="#road-conditions"
+            className="inline-flex items-center gap-1 hover:text-slate-600 transition-colors"
+          >
+            <Car className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Live Road Conditions</span>
+          </a>
+          <span aria-hidden="true" className="text-slate-300">·</span>
           <a
             href="./snow-load/"
             className="inline-flex items-center gap-1 hover:text-slate-600 transition-colors"
