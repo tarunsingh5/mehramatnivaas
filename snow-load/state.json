@@ -4,7 +4,7 @@
   "reset_baseline_station_swe": null,
   "last_processed_gmail_msg_id": null,
   "last_processed_gmail_internal_date": 0,
-  "last_processed_imap_uid": 908675,
+  "last_processed_imap_uid": 908809,
   "last_email_sent_date": "2026-12-30",
   "latest_photo_observation": {
     "badge": "Wed, Dec 30 \u00b7 3:32 PM PST",
@@ -30,16 +30,16 @@
       }
     ]
   },
-  "last_run_at": "2026-12-30T09:44:25-08:00",
+  "last_run_at": "2026-12-30T15:41:28-08:00",
   "latest_caltrans_observation": {
     "camera_id": "pioneer_trail_eb1",
     "camera_name": "US-50 at Pioneer Trail Roundabout",
-    "analyzed_at": "2026-12-30T09:44:06-08:00",
-    "observed_display": "Wed, Dec 30 \u00b7 9:44 AM PST",
-    "precip_phase": "Dry / Clear",
-    "road_surface": "Wet and partly slush-covered tire tracks with deep snow-covered shoulders",
-    "visibility": "Clear",
-    "summary": "The image shows clear weather conditions at Meyers with damp, partially cleared tire tracks and deep snowbanks along the roadside.",
+    "analyzed_at": "2026-12-30T15:41:06-08:00",
+    "observed_display": "Wed, Dec 30 \u00b7 3:41 PM PST",
+    "precip_phase": "Light Snow",
+    "road_surface": "Snow-covered lanes with visible tire tracks and snowy shoulders",
+    "visibility": "Reduced due to snowfall",
+    "summary": "Light snow is falling at Meyers with snow-covered roads and reduced visibility confirming active winter storm conditions.",
     "model": "gemini-3.5-flash-lite"
   }
 }
