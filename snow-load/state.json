@@ -7,26 +7,26 @@
   "last_processed_imap_uid": 908675,
   "last_email_sent_date": "2026-12-30",
   "latest_photo_observation": {
-    "badge": "Wed, Dec 30 \u00b7 7:20 AM PST",
-    "header_chip": "Photo-Refined (Dec 30 \u00b7 7:20 AM)",
-    "ice_badge": "Right-Eave Icicles (10\u201320\")",
-    "ice_summary": "Dec 30 7:20 AM camera confirms ~10\u201311\" dense overnight Sierra cement (+1.70\" SWE since Tue 4 PM) with warm-nose slush at 35.2\u00b0F (7 AM FLF SNOTEL) and zero roof shedding; Dec 24 3:21 PM roof check (~10\u201320\" shaded upper right eave icicles) remains active as Wed's peak wet-snow/mix band arrives.",
+    "badge": "Wed, Dec 30 \u00b7 3:32 PM PST",
+    "header_chip": "Photo-Refined (Dec 30 \u00b7 3:32 PM)",
+    "ice_badge": "Freeze-Up / Right-Eave Icicles (10\u201320\")",
+    "ice_summary": "Dec 30 3:32 PM camera confirms the midday warm-nose rain/slush compaction (37\u00b0F peak at 10 AM; FLF SNOTEL compacted 25\"\u219219\" while gaining +0.70\" SWE) has flipped back to accumulating snow (~2\u20134\" fresh over the 7:20 AM plowed driveway) as temps plunged to 30.6\u00b0F at 3 PM. Overnight drop into upper teens/low 20s will hard-freeze midday slush on eaves before Thu's heavy snow.",
     "bullets": [
       {
         "label": "Roof geometry:",
         "text": "Symmetrical wood-frame gable, ~4:12\u20135:12 pitch (~18\u00b0\u201323\u00b0) composition shingle; front porch overhang ~2.5:12\u20133.5:12."
       },
       {
-        "label": "Dec 30 storm check:",
-        "text": "7:20 AM freshly plowed driveway exposes a ~24\u201328\"+ vertical right snowbank wall (nearly double Tue) and buries the bear box ~2/3 up under a ~12\u201316\" lid pillow \u2014 matching live Fallen Leaf Lake SNOTEL at 7:00 AM PST (25\" depth, 4.90\" SWE; 22.9 psf pitched / 25.5 psf flat SAFE)."
+        "label": "Dec 30 afternoon check:",
+        "text": "3:32 PM view shows ~2\u20134\" of fresh snow refilling the 7:20 AM plowed driveway with slightly rounded/settled snowbanks and bear box top ~1/3 exposed under a rounded lid pillow \u2014 matching live Fallen Leaf Lake SNOTEL at 3:00 PM PST (20\" depth, 5.60\" SWE, 30.6\u00b0F; ~26.2 psf pitched / 29.1 psf flat SAFE)."
       },
       {
-        "label": "Warm-nose slush & storm track:",
-        "text": "Wet slushy asphalt matches FLF SNOTEL jumping to 35.2\u00b0F at 7 AM; latest model trims Fri 1/1 dry, holding this storm at ~39 psf pitched through the Fri/Sat Jan 1\u20132 clearing window before next week's storms climb toward 60\u201369 psf if uncleared."
+        "label": "Warm-nose compaction & freeze-up:",
+        "text": "Midday 35\u201337\u00b0F wet mix compacted depth from 25\"\u219219\" while adding +0.70\" SWE (~28% dense Sierra cement); cold front crossed freezing at 2 PM (31.6\u00b0F \u2192 30.6\u00b0F at 3 PM), locking in an icy base layer overnight ahead of Thu 12/31 heavy cold snow."
       },
       {
         "label": "Icicles / ice-dam watch:",
-        "text": "Driveway angle does not show eaves; Dec 24 3:21 PM roof check remains active (~10\u201320\" shaded upper right eave icicles, no melt channels). Mid-30s wet mix today increases eave runoff/ice-dam watch on the shaded right slope."
+        "text": "Driveway angle does not show eaves; Dec 24 3:21 PM roof check remains active (~10\u201320\" shaded upper right eave icicles). Midday rain/slush followed by tonight's hard freeze into the teens/20s elevates ice-dam formation along the shaded right eave."
       }
     ]
   },
