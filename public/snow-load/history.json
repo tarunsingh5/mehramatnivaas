@@ -3564,6 +3564,105 @@
       "delta_pitched_peak": -1.7,
       "delta_reason": "Thu 1/7 -8.9\" snow & +0.56\" rain; New Sat 1/9: +12.8\" snow; Wed 12/30 -10.1\" snow & +0.18\" rain",
       "tag": "steady"
+    },
+    {
+      "ts": "2026-12-30T07:27:10-08:00",
+      "label": "Dec 30 \u00b7 7:27 AM",
+      "base_swe_flat": 4.9,
+      "pitched_current": 22.9,
+      "pitched_peak": 79.9,
+      "pitched_peak_no_melt": 85.0,
+      "pitched_peak_label": "Sat 1/9",
+      "pitched_peak_status": "CLEAR ROOF",
+      "flat_current": 25.5,
+      "flat_peak": 90.5,
+      "flat_peak_label": "Sat 1/9",
+      "total_snow_in": 76.39,
+      "total_rain_in": 6.86,
+      "ros_days": 5,
+      "reset_active": false,
+      "days": {
+        "2026-12-30": {
+          "label": "Wed 12/30",
+          "snow": 19.76,
+          "rain": 0.31,
+          "hi": 36,
+          "lo": 22
+        },
+        "2026-12-31": {
+          "label": "Thu 12/31",
+          "snow": 15.2,
+          "rain": 0.0,
+          "hi": 31,
+          "lo": 17
+        },
+        "2027-01-01": {
+          "label": "Fri 1/1",
+          "snow": 0.94,
+          "rain": 0.0,
+          "hi": 30,
+          "lo": 16
+        },
+        "2027-01-02": {
+          "label": "Sat 1/2",
+          "snow": 0.0,
+          "rain": 0.0,
+          "hi": 32,
+          "lo": 14
+        },
+        "2027-01-03": {
+          "label": "Sun 1/3",
+          "snow": 1.98,
+          "rain": 1.21,
+          "hi": 34,
+          "lo": 20
+        },
+        "2027-01-04": {
+          "label": "Mon 1/4",
+          "snow": 0.36,
+          "rain": 0.04,
+          "hi": 36,
+          "lo": 27
+        },
+        "2027-01-05": {
+          "label": "Tue 1/5",
+          "snow": 1.06,
+          "rain": 1.18,
+          "hi": 39,
+          "lo": 27
+        },
+        "2027-01-06": {
+          "label": "Wed 1/6",
+          "snow": 0.0,
+          "rain": 2.74,
+          "hi": 39,
+          "lo": 37
+        },
+        "2027-01-07": {
+          "label": "Thu 1/7",
+          "snow": 6.17,
+          "rain": 1.38,
+          "hi": 38,
+          "lo": 18
+        },
+        "2027-01-08": {
+          "label": "Fri 1/8",
+          "snow": 16.88,
+          "rain": 0.0,
+          "hi": 31,
+          "lo": 18
+        },
+        "2027-01-09": {
+          "label": "Sat 1/9",
+          "snow": 14.04,
+          "rain": 0.0,
+          "hi": 29,
+          "lo": 16
+        }
+      },
+      "delta_pitched_peak": 10.5,
+      "delta_reason": "Wed 1/6 +1.73\" rain; Fri 1/8 +9.7\" snow; Base SWE +0.70\"",
+      "tag": "major_shift"
     }
   ]
 }
