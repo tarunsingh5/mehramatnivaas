@@ -668,5 +668,80 @@ Date,Snow Water Equivalent (in),Snow Depth (in),Precipitation Accumulation (in),
         self.assertIn("13.6 psf pitched", note)
 
 
+class TestCaltransCameras(unittest.TestCase):
+    def test_daylight_and_interval_throttle_protects_free_tier(self) -> None:
+        # Nighttime (6 AM & 6 PM) is always skipped
+        self.assertFalse(
+            usl.should_analyze_caltrans_with_gemini({}, datetime(2026, 12, 30, 6, 30, tzinfo=PACIFIC_TZ))
+        )
+        self.assertFalse(
+            usl.should_analyze_caltrans_with_gemini({}, datetime(2026, 12, 30, 17, 5, tzinfo=PACIFIC_TZ))
+        )
+        # Daylight with no prior observation runs
+        now_day = datetime(2026, 12, 30, 9, 0, tzinfo=PACIFIC_TZ)
+        self.assertTrue(usl.should_analyze_caltrans_with_gemini({}, now_day))
+        # Within 3-hour cooldown is skipped
+        recent_state = {"latest_caltrans_observation": {"analyzed_at": "2026-12-30T07:30:00-08:00"}}
+        self.assertFalse(usl.should_analyze_caltrans_with_gemini(recent_state, now_day))
+        # After 3 hours is allowed again
+        stale_state = {"latest_caltrans_observation": {"analyzed_at": "2026-12-30T05:55:00-08:00"}}
+        self.assertTrue(usl.should_analyze_caltrans_with_gemini(stale_state, now_day))
+
+    def test_fetch_and_analyze_caltrans_snapshot_uses_3_5_flash_lite(self) -> None:
+        from unittest.mock import MagicMock, patch
+
+        fake_img_resp = MagicMock()
+        fake_img_resp.raise_for_status.return_value = None
+        fake_img_resp.headers = {
+            "Content-Type": "image/jpeg",
+            "Last-Modified": "Wed, 30 Dec 2026 16:50:04 GMT",
+        }
+        fake_img_resp.content = b"\xff\xd8\xff\xe0fakejpeg"
+
+        with patch.object(usl.requests, "get", return_value=fake_img_resp):
+            img_bytes, obs_dt = usl.fetch_caltrans_snapshot(usl.CALTRANS_CAMERAS[0]["image_url"])
+
+        self.assertEqual(img_bytes, b"\xff\xd8\xff\xe0fakejpeg")
+        self.assertIsNotNone(obs_dt)
+        assert obs_dt is not None
+        self.assertEqual(obs_dt.strftime("%Y-%m-%d %H:%M"), "2026-12-30 08:50")
+
+        fake_gem_resp = MagicMock()
+        fake_gem_resp.raise_for_status.return_value = None
+        fake_gem_resp.json.return_value = {
+            "candidates": [
+                {
+                    "content": {
+                        "parts": [
+                            {
+                                "text": json.dumps(
+                                    {
+                                        "precip_phase": "Wet Mix / Rain",
+                                        "road_surface": "Wet bare tire lanes with deep snowbanks along shoulders.",
+                                        "visibility": "Moderate mist",
+                                        "summary": "Wet bare pavement at the US-50 roundabout confirms Meyers is near the rain/snow line.",
+                                    }
+                                )
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+
+        with patch.object(usl.requests, "post", return_value=fake_gem_resp) as mock_post:
+            obs = usl.analyze_caltrans_snapshot_with_gemini(
+                img_bytes, "image/jpeg", "test-key", obs_dt, usl.CALTRANS_CAMERAS[0]
+            )
+
+        self.assertEqual(obs["precip_phase"], "Wet Mix / Rain")
+        self.assertEqual(obs["camera_id"], "pioneer_trail_eb1")
+        self.assertEqual(obs["observed_display"], "Wed, Dec 30 · 8:50 AM PST")
+        self.assertEqual(obs["model"], "gemini-3.5-flash-lite")
+        mock_post.assert_called_once()
+        self.assertIn("models/gemini-3.5-flash-lite:generateContent", mock_post.call_args.args[0])
+        self.assertEqual(mock_post.call_args.kwargs["headers"], {"x-goog-api-key": "test-key"})
+
+
 if __name__ == "__main__":
     unittest.main()

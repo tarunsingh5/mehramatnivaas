@@ -72,6 +72,27 @@ NRCS_FLFC1_SNOTEL_URL = (
     f"customSingleStationReport/hourly/{NRCS_FLFC1_SNOTEL_ID}%7Cid=%22%22%7Cname/"
     "-48,0/WTEQ::value,SNWD::value,PREC::value,TOBS::value"
 )
+CALTRANS_CAMERAS: list[dict[str, str]] = [
+    {
+        "id": "pioneer_trail_eb1",
+        "name": "US-50 at Pioneer Trail Roundabout",
+        "short_label": "Pioneer Trail Roundabout",
+        "distance_note": "~0.25 mi from Meyers · Caltrans D3",
+        "image_url": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/pioneertrailed50eb1/pioneertrailed50eb1.jpg",
+        "hls_url": "https://wzmedia.dot.ca.gov/D3/50_Pioneer_Trail_ED50_EB_1.stream/playlist.m3u8",
+    },
+    {
+        "id": "hwy50_meyers",
+        "name": "US-50 at Meyers Roundabout (SR-89)",
+        "short_label": "Meyers / SR-89 Roundabout",
+        "distance_note": "~0.6 mi from Meyers · Caltrans D3",
+        "image_url": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atmeyers/hwy50atmeyers.jpg",
+        "hls_url": "https://wzmedia.dot.ca.gov/D3/50_Meyers_ED50_WB.stream/playlist.m3u8",
+    },
+]
+CALTRANS_GEMINI_MIN_INTERVAL_HOURS = 3.0
+CALTRANS_DAYLIGHT_START_HOUR = 7
+CALTRANS_DAYLIGHT_END_HOUR = 17  # Daylight Pacific window (7:00 AM – 4:59 PM) to stay well within free Gemini quota
 KTVL_CLI_URL = "https://forecast.weather.gov/product.php?site=NWS&product=CLI&issuedby=TVL"
 NWS_ALERTS_URL = f"https://api.weather.gov/alerts/active?point={LAT},{LON}"
 OPEN_METEO_URL = (
@@ -1016,6 +1037,121 @@ def analyze_photo_with_gemini(image_bytes: bytes, mime_type: str, api_key: str, 
     }
 
 
+def should_analyze_caltrans_with_gemini(
+    state: dict[str, Any],
+    now_pacific: datetime,
+    *,
+    min_interval_hours: float = CALTRANS_GEMINI_MIN_INTERVAL_HOURS,
+) -> bool:
+    """Gate Caltrans Gemini Vision calls to daylight hours and >=3h intervals (free-tier safe)."""
+    if not (CALTRANS_DAYLIGHT_START_HOUR <= now_pacific.hour < CALTRANS_DAYLIGHT_END_HOUR):
+        return False
+    prev = state.get("latest_caltrans_observation")
+    if not isinstance(prev, dict):
+        return True
+    prev_ts = prev.get("analyzed_at")
+    if not prev_ts:
+        return True
+    try:
+        prev_dt = datetime.fromisoformat(str(prev_ts)).astimezone(PACIFIC_TZ)
+    except ValueError:
+        return True
+    elapsed_hours = (now_pacific - prev_dt).total_seconds() / 3600.0
+    return elapsed_hours >= min_interval_hours
+
+
+def fetch_caltrans_snapshot(image_url: str) -> tuple[bytes, datetime | None]:
+    """Download a live Caltrans District 3 JPEG snapshot and parse its Last-Modified time."""
+    resp = requests.get(image_url, headers={"User-Agent": USER_AGENT}, timeout=15)
+    resp.raise_for_status()
+    content_type = (resp.headers.get("Content-Type") or "").lower()
+    if not content_type.startswith("image/") or not resp.content:
+        raise ValueError(f"Unexpected Caltrans snapshot content type: {content_type!r}")
+    obs_dt: datetime | None = None
+    last_mod = resp.headers.get("Last-Modified")
+    if last_mod:
+        try:
+            parsed_dt = parsedate_to_datetime(last_mod)
+            if parsed_dt.tzinfo is None:
+                parsed_dt = parsed_dt.replace(tzinfo=timezone.utc)
+            obs_dt = parsed_dt.astimezone(PACIFIC_TZ)
+        except (TypeError, ValueError):
+            obs_dt = None
+    return resp.content, obs_dt
+
+
+def analyze_caltrans_snapshot_with_gemini(
+    image_bytes: bytes,
+    mime_type: str,
+    api_key: str,
+    cam_dt_pacific: datetime,
+    camera: dict[str, str],
+) -> dict[str, Any]:
+    """Analyze a Caltrans Meyers highway CCTV frame with Gemini 3.5 Flash-Lite (non-sensitive JSON only)."""
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_VISION_MODEL}:generateContent"
+    prompt = (
+        "Analyze this Caltrans District 3 highway traffic camera snapshot at Meyers / US-50 (~6,300 ft, South Lake Tahoe) "
+        "to verify real-time precipitation phase and road/snow conditions. Return ONLY valid JSON with these keys: "
+        '"precip_phase" (must be one of: "Dry / Clear", "Light Snow", "Heavy Snow", "Wet Mix / Rain", "Blizzard / Whiteout", "Fog / Low Visibility"), '
+        '"road_surface" (concise phrase describing lanes & snow shoulders, e.g. "Wet bare tire lanes, deep snowbanks"), '
+        '"visibility" (short label, e.g. "Clear", "Moderate mist", "Low / Whiteout"), '
+        '"summary" (1 concise sentence summarizing what this confirms about current snow level and storm intensity at Meyers). '
+        "IMPORTANT: Do NOT mention license plates, individuals, or any personally identifiable information."
+    )
+    payload = {
+        "contents": [
+            {
+                "parts": [
+                    {"text": prompt},
+                    {
+                        "inline_data": {
+                            "mime_type": mime_type,
+                            "data": base64.b64encode(image_bytes).decode("ascii"),
+                        }
+                    },
+                ]
+            }
+        ],
+        "generationConfig": {
+            "response_mime_type": "application/json",
+            "thinkingConfig": {"thinkingLevel": "low"},
+        },
+    }
+    resp = requests.post(url, headers={"x-goog-api-key": api_key}, json=payload, timeout=30)
+    resp.raise_for_status()
+    data = resp.json()
+    parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    text = next(
+        (p["text"] for p in parts if not p.get("thought") and isinstance(p.get("text"), str)),
+        "",
+    )
+    if not text:
+        raise ValueError("Gemini Vision response did not include JSON text")
+    parsed = json.loads(text)
+
+    allowed_phases = {
+        "Dry / Clear",
+        "Light Snow",
+        "Heavy Snow",
+        "Wet Mix / Rain",
+        "Blizzard / Whiteout",
+        "Fog / Low Visibility",
+    }
+    raw_phase = str(parsed.get("precip_phase") or "").strip()
+    phase = raw_phase if raw_phase in allowed_phases else (raw_phase[:32] or "Observed")
+    return {
+        "camera_id": camera["id"],
+        "camera_name": camera["name"],
+        "analyzed_at": cam_dt_pacific.isoformat(timespec="seconds"),
+        "observed_display": cam_dt_pacific.strftime("%a, %b %-d · %-I:%M %p %Z"),
+        "precip_phase": phase,
+        "road_surface": str(parsed.get("road_surface") or "See live Caltrans feed.")[:140],
+        "visibility": str(parsed.get("visibility") or "Observed")[:60],
+        "summary": str(parsed.get("summary") or "Updated from live Caltrans US-50 Meyers camera.")[:240],
+        "model": GEMINI_VISION_MODEL,
+    }
+
+
 def _extract_email_address(header_val: str | None) -> str:
     _, addr = parseaddr(header_val or "")
     return addr.strip().lower()
@@ -1412,6 +1548,12 @@ def render_email(data: dict[str, Any], dashboard_url: str) -> tuple[str, str, st
         adjustment_lines.append(f"Snow-Removal Reset: {reset_info['note']}")
     if photo.get("badge"):
         adjustment_lines.append(f"Latest Photo Baseline: {photo['badge']}")
+    caltrans_obs = (data.get("caltrans_cameras") or {}).get("latest_observation")
+    if isinstance(caltrans_obs, dict) and caltrans_obs.get("precip_phase"):
+        adjustment_lines.append(
+            f"Caltrans US-50 Meyers Cam ({caltrans_obs.get('observed_display') or 'recent'}): "
+            f"{caltrans_obs['precip_phase']} — {caltrans_obs.get('summary') or caltrans_obs.get('road_surface') or ''}"
+        )
     adjustments_text = "\n".join(adjustment_lines)
 
     p_eod_note = ""
@@ -1849,6 +1991,29 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:
             print(f"Warning: Reply check failed ({type(exc).__name__}).", file=sys.stderr)
 
+    # 4b. Periodic daylight Caltrans US-50 Meyers roundabout check (free-tier throttled >=3h)
+    caltrans_obs = state.get("latest_caltrans_observation") or (existing_data.get("caltrans_cameras") or {}).get("latest_observation")
+    gemini_api_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+    if not args.dry_run and gemini_api_key and should_analyze_caltrans_with_gemini(state, now_pacific):
+        primary_cam = CALTRANS_CAMERAS[0]
+        try:
+            snap_bytes, snap_dt = fetch_caltrans_snapshot(primary_cam["image_url"])
+            cam_obs = analyze_caltrans_snapshot_with_gemini(
+                snap_bytes,
+                "image/jpeg",
+                gemini_api_key,
+                snap_dt or now_pacific,
+                primary_cam,
+            )
+            state["latest_caltrans_observation"] = cam_obs
+            caltrans_obs = cam_obs
+            print(
+                f"Caltrans camera check ({primary_cam['id']}): "
+                f"{cam_obs['precip_phase']} — {cam_obs['road_surface']}"
+            )
+        except Exception as exc:
+            print(f"Warning: Caltrans snapshot analysis skipped ({type(exc).__name__}).", file=sys.stderr)
+
     # 5. Compute effective baseline and build updated data.json
     base_swe_flat, base_source_note, reset_info = compute_effective_baseline(
         state,
@@ -1921,6 +2086,11 @@ def main(argv: list[str] | None = None) -> int:
             "badge": photo_obs.get("badge"),
             "header_chip": photo_obs.get("header_chip"),
             "bullets": photo_obs.get("bullets") or [],
+        },
+        "caltrans_cameras": {
+            "cameras": CALTRANS_CAMERAS,
+            "refresh_interval_sec": 60,
+            "latest_observation": caltrans_obs,
         },
         "stations_header": stations_header,
         "stations_updated_note": stations_note,
