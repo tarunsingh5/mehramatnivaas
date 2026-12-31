@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-31T07:24:26-08:00",
-  "updated_display": "Thu, Dec 31, 2026 (7:24 AM PST)",
+  "updated_at": "2026-12-31T08:32:50-08:00",
+  "updated_display": "Thu, Dec 31, 2026 (8:32 AM PST)",
   "property": {
     "title": "Meyers / South Lake Tahoe Home",
     "subtitle": "Meyers / South Lake Tahoe, CA 96150 \u00b7 2,286 sq ft, 2-story, built 2004, ~4:12\u20135:12 comp shingle",
@@ -13,13 +13,13 @@
     "monitor_threshold_psf": 40.0,
     "clear_threshold_psf": 55.0
   },
-  "base_swe_flat": 6.4,
-  "flfc1_obs_swe": 6.4,
-  "flfc1_obs_utc": "2026-12-31 15:00",
+  "base_swe_flat": 6.6,
+  "flfc1_obs_swe": 6.6,
+  "flfc1_obs_utc": "2026-12-31 16:00",
   "flfc1_source": "NRCS SNOTEL (473:CA:SNTL)",
-  "flfc1_snow_depth_in": 26.0,
+  "flfc1_snow_depth_in": 30.0,
   "base_psf_override": null,
-  "base_source_note": "FLFC1 live SNOTEL 6.40\" SWE (Dec 31 7 AM PST, live hourly) = 6.40\" flat (33.3 psf flat / 30.0 psf pitched).",
+  "base_source_note": "FLFC1 live SNOTEL 6.60\" SWE (Dec 31 8 AM PST, live hourly) = 6.60\" flat (34.3 psf flat / 30.9 psf pitched).",
   "reset_info": {
     "last_reset_at": null,
     "reset_load_psf": null,
@@ -29,31 +29,31 @@
     "active": true,
     "title": "Avalanche Warning",
     "badge": "Thu 7 AM \u2013 Fri 4 AM",
-    "summary": "AVWREV Also active: Blizzard Warning."
+    "summary": "AVWREV Also active: Avalanche Warning, Avalanche Warning."
   },
   "ice_dam_watch": {
-    "badge": "Freeze-Up / Right-Eave Icicles (10\u201320\")",
-    "summary": "Dec 30 3:32 PM camera confirms the midday warm-nose rain/slush compaction (37\u00b0F peak at 10 AM; FLF SNOTEL compacted 25\"\u219219\" while gaining +0.70\" SWE) has flipped back to accumulating snow (~2\u20134\" fresh over the 7:20 AM plowed driveway) as temps plunged to 30.6\u00b0F at 3 PM. Overnight drop into upper teens/low 20s will hard-freeze midday slush on eaves before Thu's heavy snow."
+    "badge": "Icy Base / Tue 1/5 Rain-on-Snow Watch",
+    "summary": "Dec 31 8:29 AM camera confirms ~10\u201314\" fresh snow burying the driveway and ~80\u201385% of the bear box on top of Wed's frozen midday slush crust (FLF SNOTEL jumped +6\" in 2 hrs to 30\" depth / 6.60\" SWE at 8 AM). Shaded right-eave ice-dam risk rises sharply if Tue 1/5's forecast ~2.3\" rain-on-snow hits before clearing."
   },
   "photo_baseline": {
-    "badge": "Wed, Dec 30 \u00b7 3:32 PM PST",
-    "header_chip": "Photo-Refined (Dec 30 \u00b7 3:32 PM)",
+    "badge": "Thu, Dec 31 \u00b7 8:29 AM PST",
+    "header_chip": "Photo-Refined (Dec 31 \u00b7 8:29 AM)",
     "bullets": [
       {
         "label": "Roof geometry:",
         "text": "Symmetrical wood-frame gable, ~4:12\u20135:12 pitch (~18\u00b0\u201323\u00b0) composition shingle; front porch overhang ~2.5:12\u20133.5:12."
       },
       {
-        "label": "Dec 30 afternoon check:",
-        "text": "3:32 PM view shows ~2\u20134\" of fresh snow refilling the 7:20 AM plowed driveway with slightly rounded/settled snowbanks and bear box top ~1/3 exposed under a rounded lid pillow \u2014 matching live Fallen Leaf Lake SNOTEL at 3:00 PM PST (20\" depth, 5.60\" SWE, 30.6\u00b0F; ~26.2 psf pitched / 29.1 psf flat SAFE)."
+        "label": "Dec 31 morning check:",
+        "text": "8:29 AM view shows ~10\u201314\" of fresh snow completely refilling the driveway (erasing plow tracks and left berm), burying ~80\u201385% of the bear box under a thick cap, and nearly burying the street mailbox \u2014 matching live Fallen Leaf Lake SNOTEL at 8:00 AM PST (30\" depth, 6.60\" SWE, 30.6\u00b0F; ~30.9 psf pitched / 34.3 psf flat SAFE)."
       },
       {
-        "label": "Warm-nose compaction & freeze-up:",
-        "text": "Midday 35\u201337\u00b0F wet mix compacted depth from 25\"\u219219\" while adding +0.70\" SWE (~28% dense Sierra cement); cold front crossed freezing at 2 PM (31.6\u00b0F \u2192 30.6\u00b0F at 3 PM), locking in an icy base layer overnight ahead of Thu 12/31 heavy cold snow."
+        "label": "Storm burst & clearing window:",
+        "text": "FLF SNOTEL added +10\" depth and +1.0\" SWE since Wed 3 PM (+4\" in the 7\u20138 AM hour alone), matching last winter's peak (~32.3 psf). Remaining Thu\u2013Fri cold snow builds toward ~35\u201339 psf before a Sat 1/2\u2013Mon 1/4 lull \u2014 ideal roof-clearing window ahead of Tue 1/5's forecast ~2.3\" rain-on-snow."
       },
       {
         "label": "Icicles / ice-dam watch:",
-        "text": "Driveway angle does not show eaves; Dec 24 3:21 PM roof check remains active (~10\u201320\" shaded upper right eave icicles). Midday rain/slush followed by tonight's hard freeze into the teens/20s elevates ice-dam formation along the shaded right eave."
+        "text": "Driveway angle does not show eaves; Dec 24 3:21 PM roof check (~10\u201320\" shaded upper right eave icicles) remains active. Fresh cold snow insulating Wed's frozen slush crust creates high ice-dam / eave-leak potential when Tue 1/5 rain arrives."
       }
     ]
   },
@@ -89,15 +89,15 @@
       "model": "gemini-3.5-flash-lite"
     }
   },
-  "stations_header": "Nearby Observed SWE Stations (FLFC1 Live SNOTEL \u00b7 Dec 31 7 AM PST)",
-  "stations_updated_note": "Fallen Leaf Lake (FLFC1) uses live hourly NRCS SNOTEL 473:CA:SNTL (Dec 31 7 AM PST); other Sierra stations from NOHRSC (2026-12-31 06 UTC). Fallen Leaf Lake matches Meyers' ~6,300 ft elevation.",
+  "stations_header": "Nearby Observed SWE Stations (FLFC1 Live SNOTEL \u00b7 Dec 31 8 AM PST)",
+  "stations_updated_note": "Fallen Leaf Lake (FLFC1) uses live hourly NRCS SNOTEL 473:CA:SNTL (Dec 31 8 AM PST); other Sierra stations from NOHRSC (2026-12-31 06 UTC). Fallen Leaf Lake matches Meyers' ~6,300 ft elevation.",
   "stations": [
     {
       "id": "FLFC1",
       "name": "Fallen Leaf Lake",
       "elev": "6,260 ft",
-      "swe": 6.4,
-      "note": "Closest match to Meyers (~6,300 ft) \u2014 live hourly SNOTEL (26\" depth)",
+      "swe": 6.6,
+      "note": "Closest match to Meyers (~6,300 ft) \u2014 live hourly SNOTEL (30\" depth)",
       "highlight": true
     },
     {
@@ -139,12 +139,12 @@
       "label": "Thu 12/31",
       "hi": 33,
       "lo": 20,
-      "snow": 11.74,
+      "snow": 10.33,
       "rain": 0.0,
       "slr": 10,
-      "meltSwePitched": 0.0191,
-      "meltSweFlat": 0.01,
-      "snowLevel": "2,600\u20135,500",
+      "meltSwePitched": 0.0194,
+      "meltSweFlat": 0.0104,
+      "snowLevel": "2,100\u20135,400",
       "cond": "Heavy snow (rem. day)",
       "ros": false
     },
@@ -153,7 +153,7 @@
       "label": "Fri 1/1",
       "hi": 31,
       "lo": 19,
-      "snow": 6.46,
+      "snow": 6.75,
       "rain": 0.0,
       "slr": 11,
       "meltSwePitched": 0.0115,
@@ -299,6 +299,22 @@
       "summary": "AVWREV"
     },
     {
+      "event": "Avalanche Warning",
+      "headline": "Avalanche Warning issued December 31 at 7:47AM PST by NWS Reno NV",
+      "onset": "2026-12-31T07:47:00-08:00",
+      "ends": "2027-01-01T07:00:00-08:00",
+      "window": "Thu 7 AM \u2013 Fri 7 AM",
+      "summary": "AVWREV"
+    },
+    {
+      "event": "Avalanche Warning",
+      "headline": "Avalanche Warning issued December 31 at 7:09AM PST by NWS Reno NV",
+      "onset": "2026-12-31T07:09:00-08:00",
+      "ends": "2027-01-01T04:00:00-08:00",
+      "window": "Thu 7 AM \u2013 Fri 4 AM",
+      "summary": "AVWREV"
+    },
+    {
       "event": "Blizzard Warning",
       "headline": "Blizzard Warning issued December 30 at 2:44PM PST until January 2 at 4:00AM PST by NWS Reno NV",
       "onset": "2026-12-30T14:44:00-08:00",
@@ -315,42 +331,42 @@
     "peak_gust_mph": 60
   },
   "summary": {
-    "total_snow_in": 28.41,
+    "total_snow_in": 27.29,
     "total_rain_in": 5.88,
     "ros_days": 4,
     "peak_rain_in": 2.28,
     "peak_rain_label": "Tue 1/5",
     "pitched": {
-      "current_psf": 30.0,
-      "current_pct_pf": 28.5,
-      "current_lbs": 55411,
+      "current_psf": 30.9,
+      "current_pct_pf": 29.4,
+      "current_lbs": 57143,
       "current_status": "SAFE",
-      "today_eod_psf": 35.3,
+      "today_eod_psf": 35.6,
       "today_eod_status": "SAFE",
-      "peak_psf": 53.2,
-      "peak_pct_pf": 50.6,
-      "peak_lbs": 98341,
+      "peak_psf": 53.7,
+      "peak_pct_pf": 51.1,
+      "peak_lbs": 99335,
       "peak_status": "MONITOR",
       "peak_label": "Sat 1/9",
       "peak_date": "2027-01-09",
-      "peak_psf_no_melt": 59.9,
+      "peak_psf_no_melt": 60.5,
       "peak_status_no_melt": "CLEAR ROOF",
       "total_melt_psf": 6.6
     },
     "flat": {
-      "current_psf": 33.3,
-      "current_pct_pf": 31.7,
-      "current_lbs": 61568,
+      "current_psf": 34.3,
+      "current_pct_pf": 32.7,
+      "current_lbs": 63492,
       "current_status": "SAFE",
-      "today_eod_psf": 39.3,
+      "today_eod_psf": 39.6,
       "today_eod_status": "SAFE",
-      "peak_psf": 66.3,
-      "peak_pct_pf": 63.2,
-      "peak_lbs": 122746,
+      "peak_psf": 67.0,
+      "peak_pct_pf": 63.8,
+      "peak_lbs": 123931,
       "peak_status": "CLEAR ROOF",
       "peak_label": "Sat 1/9",
       "peak_date": "2027-01-09",
-      "peak_psf_no_melt": 71.2,
+      "peak_psf_no_melt": 71.9,
       "peak_status_no_melt": "CLEAR ROOF",
       "total_melt_psf": 4.2
     }
