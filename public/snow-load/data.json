@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-01T10:29:29-08:00",
-  "updated_display": "Fri, Jan 1, 2027 (10:29 AM PST)",
+  "updated_at": "2027-01-01T11:58:36-08:00",
+  "updated_display": "Fri, Jan 1, 2027 (11:58 AM PST)",
   "property": {
     "title": "Meyers / South Lake Tahoe Home",
     "subtitle": "Meyers / South Lake Tahoe, CA 96150 \u00b7 2,286 sq ft, 2-story, built 2004, ~4:12\u20135:12 comp shingle",
@@ -15,11 +15,11 @@
   },
   "base_swe_flat": 7.7,
   "flfc1_obs_swe": 7.7,
-  "flfc1_obs_utc": "2027-01-01 18:00",
+  "flfc1_obs_utc": "2027-01-01 19:00",
   "flfc1_source": "NRCS SNOTEL (473:CA:SNTL)",
-  "flfc1_snow_depth_in": 38.0,
+  "flfc1_snow_depth_in": 37.0,
   "base_psf_override": null,
-  "base_source_note": "FLFC1 live SNOTEL 7.70\" SWE (Jan 1 10 AM PST, live hourly) = 7.70\" flat (40.0 psf flat / 36.0 psf pitched).",
+  "base_source_note": "FLFC1 live SNOTEL 7.70\" SWE (Jan 1 11 AM PST, live hourly) = 7.70\" flat (40.0 psf flat / 36.0 psf pitched).",
   "reset_info": {
     "last_reset_at": null,
     "reset_load_psf": null,
@@ -89,22 +89,22 @@
       "model": "gemini-3.5-flash-lite"
     }
   },
-  "stations_header": "Nearby Observed SWE Stations (FLFC1 Live SNOTEL \u00b7 Jan 1 10 AM PST)",
-  "stations_updated_note": "Fallen Leaf Lake (FLFC1) uses live hourly NRCS SNOTEL 473:CA:SNTL (Jan 1 10 AM PST); other Sierra stations from NOHRSC (2027-01-01 16 UTC). Fallen Leaf Lake matches Meyers' ~6,300 ft elevation.",
+  "stations_header": "Nearby Observed SWE Stations (FLFC1 Live SNOTEL \u00b7 Jan 1 11 AM PST)",
+  "stations_updated_note": "Fallen Leaf Lake (FLFC1) uses live hourly NRCS SNOTEL 473:CA:SNTL (Jan 1 11 AM PST); other Sierra stations from NOHRSC (2027-01-01 06 UTC). Fallen Leaf Lake matches Meyers' ~6,300 ft elevation.",
   "stations": [
     {
       "id": "FLFC1",
       "name": "Fallen Leaf Lake",
       "elev": "6,260 ft",
       "swe": 7.7,
-      "note": "Closest match to Meyers (~6,300 ft) \u2014 live hourly SNOTEL (38\" depth)",
+      "note": "Closest match to Meyers (~6,300 ft) \u2014 live hourly SNOTEL (37\" depth)",
       "highlight": true
     },
     {
       "id": "THOC1",
       "name": "Tahoe City Cross",
       "elev": "6,791 ft",
-      "swe": 10.0,
+      "swe": 9.6,
       "note": "North shore, ~500 ft higher",
       "highlight": false
     },
@@ -112,7 +112,7 @@
       "id": "HGNC1",
       "name": "Hagan's Meadow SNOTEL",
       "elev": "7,792 ft",
-      "swe": 12.0,
+      "swe": 11.8,
       "note": "South shore upper basin",
       "highlight": false
     },
@@ -120,7 +120,7 @@
       "id": "HVNC1",
       "name": "Heavenly Valley SNOTEL",
       "elev": "8,573 ft",
-      "swe": 13.9,
+      "swe": 13.4,
       "note": "Upper mountain benchmark",
       "highlight": false
     },
@@ -128,7 +128,7 @@
       "id": "ECOC1",
       "name": "Echo Peak",
       "elev": "7,651 ft",
-      "swe": 20.2,
+      "swe": 19.9,
       "note": "Sierra crest wind-loaded zone",
       "highlight": false
     }
@@ -137,15 +137,15 @@
     {
       "date": "2027-01-01",
       "label": "Fri 1/1",
-      "hi": 35,
+      "hi": 34,
       "lo": 20,
-      "snow": 3.01,
+      "snow": 4.25,
       "rain": 0.0,
       "slr": 10,
-      "meltSwePitched": 0.0568,
-      "meltSweFlat": 0.0302,
-      "snowLevel": "5,000\u20136,000",
-      "cond": "Light snow (rem. day)",
+      "meltSwePitched": 0.0117,
+      "meltSweFlat": 0.0059,
+      "snowLevel": "5,000\u20135,300",
+      "cond": "Moderate snow (rem. day)",
       "ros": false
     },
     {
@@ -172,7 +172,7 @@
       "slr": 9,
       "meltSwePitched": 0.0126,
       "meltSweFlat": 0.0063,
-      "snowLevel": "2,500\u20135,700",
+      "snowLevel": "2,400\u20135,600",
       "cond": "Rain-on-snow / mix",
       "ros": true
     },
@@ -186,7 +186,7 @@
       "slr": 10,
       "meltSwePitched": 0.0586,
       "meltSweFlat": 0.0348,
-      "snowLevel": "~3,400 ft",
+      "snowLevel": "~3,200 ft",
       "cond": "Light snow",
       "ros": false
     },
@@ -200,7 +200,7 @@
       "slr": 9,
       "meltSwePitched": 0.2159,
       "meltSweFlat": 0.1311,
-      "snowLevel": "2,600\u20137,000",
+      "snowLevel": "5,200\u20137,400",
       "cond": "Rain-on-snow / mix",
       "ros": true
     },
@@ -214,7 +214,7 @@
       "slr": 9,
       "meltSwePitched": 0.1669,
       "meltSweFlat": 0.1212,
-      "snowLevel": "6,900\u20137,600",
+      "snowLevel": "6,700\u20137,800",
       "cond": "Rain-on-snow / mix",
       "ros": true
     },
@@ -228,7 +228,7 @@
       "slr": 9,
       "meltSwePitched": 0.1274,
       "meltSweFlat": 0.0942,
-      "snowLevel": "6,300\u20137,500",
+      "snowLevel": "6,200\u20137,500",
       "cond": "Rain-on-snow / mix",
       "ros": true
     },
@@ -243,7 +243,7 @@
       "meltSwePitched": 0.1866,
       "meltSweFlat": 0.1137,
       "snowLevel": "Dry",
-      "cond": "Overcast",
+      "cond": "Foggy",
       "ros": false
     },
     {
@@ -256,7 +256,7 @@
       "slr": 9,
       "meltSwePitched": 0.0603,
       "meltSweFlat": 0.046,
-      "snowLevel": "3,600\u20138,400",
+      "snowLevel": "3,000\u20136,200",
       "cond": "Heavy wet snow + mix",
       "ros": true
     },
@@ -284,7 +284,7 @@
       "slr": 9,
       "meltSwePitched": 0.2829,
       "meltSweFlat": 0.1746,
-      "snowLevel": "3,000\u20136,900",
+      "snowLevel": "4,700\u20137,100",
       "cond": "Rain-on-snow / mix",
       "ros": true
     }
@@ -307,7 +307,7 @@
     "peak_gust_mph": 40
   },
   "summary": {
-    "total_snow_in": 23.41,
+    "total_snow_in": 24.65,
     "total_rain_in": 5.49,
     "ros_days": 6,
     "peak_rain_in": 1.89,
@@ -317,34 +317,34 @@
       "current_pct_pf": 34.3,
       "current_lbs": 66667,
       "current_status": "SAFE",
-      "today_eod_psf": 37.1,
+      "today_eod_psf": 38.0,
       "today_eod_status": "SAFE",
-      "peak_psf": 64.1,
-      "peak_pct_pf": 61.1,
-      "peak_lbs": 118632,
+      "peak_psf": 64.9,
+      "peak_pct_pf": 61.8,
+      "peak_lbs": 120139,
       "peak_status": "CLEAR ROOF",
       "peak_label": "Sat 1/9",
       "peak_date": "2027-01-09",
-      "peak_psf_no_melt": 69.4,
+      "peak_psf_no_melt": 70.0,
       "peak_status_no_melt": "CLEAR ROOF",
-      "total_melt_psf": 7.0
+      "total_melt_psf": 6.7
     },
     "flat": {
       "current_psf": 40.0,
       "current_pct_pf": 38.1,
       "current_lbs": 74074,
       "current_status": "MONITOR",
-      "today_eod_psf": 41.4,
+      "today_eod_psf": 42.2,
       "today_eod_status": "MONITOR",
-      "peak_psf": 72.5,
-      "peak_pct_pf": 69.1,
-      "peak_lbs": 134173,
+      "peak_psf": 73.3,
+      "peak_pct_pf": 69.8,
+      "peak_lbs": 135599,
       "peak_status": "CLEAR ROOF",
       "peak_label": "Sat 1/9",
       "peak_date": "2027-01-09",
-      "peak_psf_no_melt": 76.2,
+      "peak_psf_no_melt": 76.9,
       "peak_status_no_melt": "CLEAR ROOF",
-      "total_melt_psf": 4.4
+      "total_melt_psf": 4.3
     }
   }
 }
