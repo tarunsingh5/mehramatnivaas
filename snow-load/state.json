@@ -30,16 +30,16 @@
       }
     ]
   },
-  "last_run_at": "2027-01-01T23:52:41-08:00",
+  "last_run_at": "2027-01-02T07:26:35-08:00",
   "latest_caltrans_observation": {
     "camera_id": "pioneer_trail_eb1",
     "camera_name": "US-50 at Pioneer Trail Roundabout",
-    "analyzed_at": "2027-01-01T10:29:05-08:00",
-    "observed_display": "Fri, Jan 1 \u00b7 10:29 AM PST",
+    "analyzed_at": "2027-01-02T07:26:07-08:00",
+    "observed_display": "Sat, Jan 2 \u00b7 7:26 AM PST",
     "precip_phase": "Light Snow",
-    "road_surface": "Snow-covered lanes with tire tracks, deep snowbanks",
-    "visibility": "Moderate mist",
-    "summary": "The snapshot at Meyers confirms continuous light snowfall with snow-packed road surfaces and low storm intensity at around 6,300 feet.",
+    "road_surface": "Snow-packed lanes with tire tracks, snow-covered shoulders",
+    "visibility": "Clear",
+    "summary": "The snapshot at Meyers shows snow-covered roadways with visible tire tracks under light snowfall and acceptable visibility.",
     "model": "gemini-3.5-flash-lite"
   }
 }
