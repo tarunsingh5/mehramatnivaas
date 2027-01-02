@@ -4,7 +4,7 @@
   "reset_baseline_station_swe": null,
   "last_processed_gmail_msg_id": null,
   "last_processed_gmail_internal_date": 0,
-  "last_processed_imap_uid": 909035,
+  "last_processed_imap_uid": 909173,
   "last_email_sent_date": "2027-01-01",
   "latest_photo_observation": {
     "badge": "Fri, Jan 1 \u00b7 7:29 AM PST",
@@ -30,7 +30,7 @@
       }
     ]
   },
-  "last_run_at": "2027-01-01T11:58:36-08:00",
+  "last_run_at": "2027-01-01T17:15:27-08:00",
   "latest_caltrans_observation": {
     "camera_id": "pioneer_trail_eb1",
     "camera_name": "US-50 at Pioneer Trail Roundabout",
